@@ -1,0 +1,36 @@
+# CÉIDOSE para Windows
+
+Plataforma de apoio à gestão clínica para a UTI e os serviços de internamento. Aplicação Electron 22 (Windows 7 a 11), base local SQLite, funciona sem internet. Lê o v5 apenas em leitura e nunca o altera.
+
+## Como obter o instalador (.exe)
+1. Envie o conteúdo desta pasta para um repositório GitHub (veja "Enviar para o GitHub").
+2. Abra o separador **Actions**. O fluxo `build-windows` corre sozinho a cada envio (ou use **Run workflow**).
+3. Quando terminar, abra a execução e, em **Artifacts**, descarregue `CEIDOSE-instalador`. Dentro estão `CEIDOSE-Setup-<versão>-x64.exe` (64 bits) e, se a compilação o permitir, `...-ia32.exe` (32 bits).
+
+O fluxo tem cinco blocos: `verificar` (diz que ficheiro falta), `smoke-node16` (prova em Node 16), `testes` (Node 22), e `build` (gera o instalador). Os testes não bloqueiam o instalador.
+
+## Enviar para o GitHub
+**Opção mais simples (Windows): `ENVIAR-PARA-GITHUB.bat`.** Precisa do programa *Git para Windows* (https://git-scm.com). Duplo clique, cole o endereço do repositório quando pedido e entre na conta GitHub quando a janela abrir.
+
+**Opção sem programas:** no repositório, *Add file → Upload files* e arraste o **conteúdo** da pasta (inclua a pasta oculta `.github`; no Explorador, *Ver → Itens ocultos*). Não envie o zip.
+
+Se faltar algum ficheiro, o bloco `verificar` falha e lista exactamente quais.
+
+## Primeiro arranque
+Sem utilizadores, o ecrã de entrada pede nome e PIN (6 a 12 algarismos) da Direcção. Só funciona uma vez. Os restantes utilizadores criam-se em Sistema → Criar utilizador.
+
+## Configuração
+Ficheiro `ceidose.config.json` na pasta de dados da aplicação (`%APPDATA%\CEIDOSE`). Exemplo em `docs/ceidose.config.exemplo.json`. Principais campos: `v5.dbFile` (caminho do ficheiro `ceidose.sqlite` do servidor v5, para importar), `avaliacao.modo` (`producao` por defeito: só calculam scores com validação clínica registada), `sessaoInactividadeMin`, `moeda`.
+
+## Comandos (programadores)
+- `node tests/run-all.js` — testes (Node 22).
+- `node tools/verificar-projecto.js` — confirma que o projecto está completo.
+- `python renderer/build_real.py` — gera `dist/index.html`.
+- `node tools/criar-utilizador.js <db> <id> "<Nome>" <papel> <PIN> [serviço]`.
+
+## Limitações conhecidas
+- A interface real liga Avaliação clínica e Sistema. Financeiro, Desempenho, Laboratório e Pacientes têm canais IPC mas ainda não têm página.
+- Ligação ao analisador por cabo série (serialport) não está incluída; a ligação por rede está.
+- Sincronização com servidor central: não implementada.
+- Nenhum score calcula em produção até a Direcção registar a validação clínica assinada (ver `docs/`).
+- O CÉIDOSE apoia a decisão clínica; não diagnostica nem prescreve.

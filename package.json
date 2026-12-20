@@ -1,0 +1,72 @@
+{
+  "name": "ceidose-win",
+  "version": "0.2.0",
+  "private": true,
+  "description": "CÉIDOSE Windows (Electron 22 / Node 16): avaliação clínica, financeiro, desempenho, gasómetro",
+  "author": "CÉIDOSE",
+  "main": "app/main.js",
+  "scripts": {
+    "test": "node --no-warnings tests/run-all.js",
+    "build:ui": "python3 renderer/build_real.py",
+    "smoke": "node tools/smoke-node16.js",
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --ia32 --publish never",
+    "criar-utilizador": "node tools/criar-utilizador.js",
+    "verificar": "node tools/verificar-projecto.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "better-sqlite3": "8.7.0"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "23.6.0"
+  },
+  "build": {
+    "appId": "ao.ceidose.win",
+    "productName": "CEIDOSE",
+    "npmRebuild": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "app/**",
+      "modules/**",
+      "adapters/**",
+      "config/**",
+      "dist/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/v5/public",
+        "to": "v5/public",
+        "filter": [
+          "app.html"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "CEIDOSE-Setup-${version}-${arch}.${ext}",
+      "shortcutName": "CEIDOSE"
+    },
+    "copyright": "CÉIDOSE"
+  }
+}
