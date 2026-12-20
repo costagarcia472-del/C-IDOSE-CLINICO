@@ -1,36 +1,64 @@
-# This is a basic workflow to help you get started with Actions
-
-name: CI
-
-# Controls when the workflow will run
+name: build-windows
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
-
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+  push: { branches: [main] }
+  pull_request: {}
+  workflow_dispatch: {}
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
+  verificar:
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
+    timeout-minutes: 5
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
-
-      # Runs a single command using the runners shell
-      - name: Run a one-line script
-        run: echo Hello, world!
-
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
-        run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar se o projecto está completo
+        run: node tools/verificar-projecto.js
+  smoke-node16:
+    needs: verificar
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 16
+      - run: npm install --no-audit --no-fund
+      - name: smoke-node16 (better-sqlite3 + serviços em Node 16)
+        run: node tools/smoke-node16.js
+  testes:
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: testes automáticos (Node 22; os que precisam do servidor v5 são ignorados)
+        run: node tests/run-all.js
+  build:
+    needs: smoke-node16
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 16
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: npm install --no-audit --no-fund
+      - name: Construir a interface (dist/index.html)
+        run: python renderer/build_real.py
+      - name: Instalador de 64 bits
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Instalador de 32 bits (Windows 7 de 32 bits)
+        continue-on-error: true
+        run: npx electron-builder --win nsis --ia32 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CEIDOSE-instalador
+          path: release/*.exe
+          if-no-files-found: error
