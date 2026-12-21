@@ -1,0 +1,25 @@
+# Ecrãs com dados vindos do v5 REAL (atendimento criado pelo servidor v5 e lido pelo adaptador). Sem dados do gerador de demonstração.
+from playwright.sync_api import sync_playwright
+URL='file:///home/claude/CEIDOSE_V6_PROVA_V5.html'; OUT='/home/claude/prova-v5/'; errs=[]; res=[]
+def ok(n,c,d=''): res.append(bool(c)); print(('ok   ' if c else 'FAIL ')+n+(' '+str(d) if (d and not c) else ''))
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1366,'height':768}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL)
+    pg.wait_for_selector('#splash',state='detached',timeout=6000)
+    ok('login só oferece utilizadores da prova (sem os fictícios do gerador)', 'Fictíci' not in pg.inner_text('#login'))
+    pg.click('[data-u=real-med]'); pg.wait_for_selector('#main h1'); pg.click('.mi[data-k=desempenho]'); pg.wait_for_selector('#pres .kpi')
+    t=pg.inner_text('#pres'); ok('Desempenho: profissional real do v5 (Dr. Médico de Prova)', 'Dr. Médico de Prova' in t and 'Médico' in t)
+    ok('Desempenho: 1 atendimento e 1 procedimento (Cateter venoso central)', pg.locator('#pres .kpi .v').first.inner_text().strip()=='1' and 'Cateter venoso central' in t and '(1 no total)' in t, t[:300])
+    ok('Desempenho: só vê o seu (1 profissional, sem comparativo)', pg.locator('#pfp option').count()==1 and pg.locator('.tab').count()==1)
+    ok('Desempenho: sem nome de doente', 'Doente de Prova' not in pg.inner_text('#main'))
+    pg.screenshot(path=OUT+'1-desempenho-medico-real.png')
+    pg.click('#out'); pg.click('.dlg footer .btn.pri'); pg.wait_for_selector('#login',state='visible')
+    pg.click('[data-u=real-fat]'); pg.wait_for_selector('#main h1'); pg.click('.mi[data-k=financeiro]'); pg.wait_for_selector('.tabs')
+    pg.click('[data-tab=lanc]'); pg.wait_for_selector('#lt table')
+    t=pg.inner_text('#lt')
+    ok('Financeiro: o mesmo atendimento aparece como lançamento', 'Inserção de cateter venoso central' in t and 'Doente de Prova v5' in t and 'Dr. Médico de Prova' in t and 'Cuidados Intensivos' in t, t[:400])
+    ok('Financeiro: valor 120,00 Kz (preço de teste da Facturação) e estado pendente', '120,00' in t and 'Pendente' in t, t)
+    ok('Financeiro: 1 linha só (sem duplicação)', pg.locator('#lt tbody tr').count()==1)
+    pg.screenshot(path=OUT+'2-financeiro-mesmo-atendimento.png')
+    pg.click('[data-tab=contas]'); pg.wait_for_selector('#fpat'); pg.screenshot(path=OUT+'3-financeiro-conta-do-doente.png')
+    ok('sem erros JS', not errs, errs); b.close()
+print(sum(res),'/',len(res)); raise SystemExit(0 if all(res) else 1)

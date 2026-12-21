@@ -1,0 +1,6 @@
+{
+  "sessaoInactividadeMin": 30,
+  "moeda": "AOA",
+  "avaliacao": { "modo": "producao" },
+  "v5": { "dbFile": "C:\\\\CEIDOSE-V5\\\\data\\\\ceidose.sqlite", "cacheSeconds": 30 }
+}

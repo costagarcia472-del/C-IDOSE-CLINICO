@@ -1,0 +1,32 @@
+{
+  "_nota": "Valores por omissão do SOFTWARE (não derivam de nenhum score). A Direcção deve ajustá-los ao protocolo clínico local (frescura em minutos; cortes de Morse).",
+  "maxAgeMin": {
+    "vitais": 60,
+    "glasgow": 60,
+    "sedacao": 240,
+    "delirio": 720,
+    "braden": 1440,
+    "morse": 1440,
+    "nihss": 60,
+    "pews": 60
+  },
+  "maxDispersaoMin": 30,
+  "futuroToleranciaMin": 5,
+  "modo": "producao",
+  "morse": {
+    "moderado": 25,
+    "alto": 45
+  },
+  "tendencia": {
+    "minVariacao": 1,
+    "_nota": "Mudança mínima (em pontos) para assinalar tendência. Valor do software, não é critério publicado."
+  },
+  "rotina": {
+    "adulto": [],
+    "pediatrico": [],
+    "_nota": "Scores de rotina por tipo de doente (para 'avaliação pendente'). Vazio por omissão: a Direcção/chefia define segundo o protocolo local, p.ex. [\"news2\",\"gcs-adulto\"]."
+  },
+  "reavaliacao": {
+    "_nota": "Intervalos de reavaliação por score, em minutos, SÓ se definidos com referência ao protocolo (ver setReassessment). NEWS/NEWS2 usam a frequência mínima do RCP."
+  }
+}

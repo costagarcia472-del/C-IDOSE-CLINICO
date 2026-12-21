@@ -1,0 +1,13 @@
+{
+  "_nota": "CATÁLOGO DE APOIO, não é prescrição. Cada medida é uma sugestão a considerar pela equipa. Enquanto 'aprovado' for false, o CÉIDOSE mostra-o com o rótulo 'catálogo por aprovar pela chefia de enfermagem'. Para aprovar: preencher aprovadoPor e documento (protocolo local) e pôr aprovado=true.",
+  "aprovado": false, "aprovadoPor": null, "documento": null,
+  "medidas": {
+    "braden": { "niveis": ["alto", "medio", "baixo-medio"], "itens": ["Avaliar a pele nas zonas de pressão", "Plano de reposicionamento conforme o protocolo local", "Superfície de redistribuição de pressão, conforme protocolo e disponibilidade", "Rever os itens do Braden com menor pontuação (humidade, fricção, nutrição, mobilidade)"] },
+    "morse": { "niveis": ["alto", "medio"], "itens": ["Sinalizar o risco de queda", "Cama baixa com travões, campainha ao alcance, ambiente sem obstáculos", "Acompanhar nas deslocações conforme a avaliação da marcha", "Rever com o médico/farmacêutico a medicação que aumente o risco"] },
+    "rass": { "niveis": ["medio"], "itens": ["Pesquisar e comunicar causas de agitação ou sedação excessiva (dor, hipoxia, fármacos)", "Garantir a segurança do doente e dos dispositivos"] },
+    "cam-icu": { "niveis": ["alto"], "itens": ["Medidas não farmacológicas para o delirium conforme protocolo (orientação, sono, mobilização, ajudas sensoriais)", "Comunicar ao médico"] },
+    "nihss": { "niveis": ["baixo-medio", "medio", "alto"], "itens": ["Reavaliação neurológica conforme protocolo e comunicação ao médico se a pontuação aumentar"] },
+    "gcs-adulto": { "niveis": ["alto"], "itens": ["Vigilância da via aérea e comunicação ao médico"] },
+    "gcs-pediatrico": { "niveis": ["alto"], "itens": ["Vigilância da via aérea e comunicação ao médico"] }
+  }
+}

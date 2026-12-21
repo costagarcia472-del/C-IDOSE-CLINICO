@@ -1,0 +1,72 @@
+import sys, re
+from playwright.sync_api import sync_playwright
+URL='file:///home/claude/CEIDOSE_V6_LAYOUT_DEMO.html'; SH='/tmp/claude-0/shots/'
+res=[]; errs=[]
+def ok(n,c,d=''): res.append(bool(c)); print(('ok   ' if c else 'FAIL ')+n+(' '+str(d) if (d and not c) else ''))
+def login(pg,u):
+    pg.wait_for_selector('#splash',state='detached',timeout=6000); pg.click(f'[data-u={u}]'); pg.wait_for_selector('#main h1')
+def hscroll(pg): return pg.evaluate('document.documentElement.scrollWidth>innerWidth+0 || document.body.scrollWidth>innerWidth+0')
+def overflowing(pg): return pg.evaluate('''()=>{const W=innerWidth,bad=[];document.querySelectorAll("#main *,#top *,#login *").forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&getComputedStyle(e).display!="none"&&r.right>W+1&&!e.closest(".tw")&&!e.closest("#side")&&!e.closest("#gres")&&!e.closest(".wave"))bad.push((e.id||e.className||e.tagName)+":"+Math.round(r.right))});return bad.slice(0,5)}''')
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    # --- splash, login, logos, tema claro (com SO em modo escuro)
+    pg=b.new_page(viewport={'width':1366,'height':768},color_scheme='dark'); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL)
+    sp=pg.evaluate('(()=>{const i=document.querySelector("#splash img"),r=i.getBoundingClientRect();return [r.height,r.width,i.naturalWidth/i.naturalHeight,r.left+r.width/2,r.top+r.height/2]})()')
+    ok('splash: logo tribal com 180px de altura, centrado, sem esticar', abs(sp[0]-180)<1 and abs(sp[1]/sp[0]-sp[2])<.01 and abs(sp[3]-683)<2 and abs(sp[4]-384)<2, sp)
+    pg.screenshot(path=SH+'splash.png'); pg.wait_for_selector('#splash',state='detached',timeout=6000)
+    lg=pg.evaluate('(()=>{const i=document.querySelector("#lgimg"),r=i.getBoundingClientRect(),cs=getComputedStyle(i);return [Math.round(i.offsetHeight),r.width/i.offsetHeight,i.naturalWidth/i.naturalHeight,cs.animationName,cs.animationDuration]})()')
+    ok('login: logo tribal 180px de altura, proporção intacta', lg[0]==180 and abs(lg[1]-lg[2])<.02, lg); ok('login: flutua com loop de 4s', lg[3]=='flut' and lg[4]=='4s', lg)
+    ok('login: onda azul presente e animada', pg.evaluate('getComputedStyle(document.querySelector("#login .wave .w1")).animationName')=='ond' and pg.evaluate('getComputedStyle(document.querySelector("#login .wave .w1")).fill')=='rgb(37, 99, 235)')
+    ok('tema claro mesmo com SO em modo escuro', pg.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(244, 246, 249)' and pg.evaluate('getComputedStyle(document.querySelector("#login")).backgroundColor')=='rgb(255, 255, 255)')
+    ok('color-scheme: light only', 'light' in pg.evaluate('getComputedStyle(document.documentElement).colorScheme') and 'dark' not in pg.evaluate('getComputedStyle(document.documentElement).colorScheme'))
+    pg.screenshot(path=SH+'login.png')
+    t0=pg.evaluate('document.querySelector("#lgpar").style.transform'); pg.mouse.move(100,100); pg.mouse.move(1200,650); pg.wait_for_timeout(500); t1=pg.evaluate('document.querySelector("#lgpar").style.transform')
+    ok('parallax: o logo mexe com o rato', t1 and t1!=t0 and 'translate3d' in t1, (t0,t1))
+    pg.click('[data-u=u2]'); pg.wait_for_timeout(150); ok('clique em Entrar: zoom antes do Dashboard', pg.evaluate('document.querySelector("#lgpar").classList.contains("zoom")') and pg.evaluate('document.querySelector("#login").style.display')!='none')
+    pg.wait_for_selector('#main h1'); ok('depois do zoom abre o Dashboard', 'Dashboard' in pg.inner_text('#main h1') and pg.evaluate('document.querySelector("#login").style.display')=='none')
+    ic=pg.evaluate('(()=>{const a=document.querySelector(".brand .lg-i"),n=document.querySelector(".brand .lg-n");return [a.getBoundingClientRect().height,a.naturalWidth/a.naturalHeight,a.getBoundingClientRect().width/a.getBoundingClientRect().height,n.getBoundingClientRect().height>0]})()')
+    ok('menu: logo simplificado com 32px de altura, sem esticar', abs(ic[0]-32)<.6 and abs(ic[1]-ic[2])<.02 and ic[3], ic)
+    ok('Dashboard sem slogan nem logo tribal', 'Geramos' not in pg.inner_text('#app') and not pg.evaluate('[...document.querySelectorAll("#app img")].some(i=>i.naturalHeight>200 && i.src.length>100000)'))
+    pg.click('#tg'); pg.wait_for_timeout(250); ok('menu fechado: só o ícone circular', pg.evaluate('getComputedStyle(document.querySelector(".brand .lg-n")).display')=='none' and pg.evaluate('document.querySelector(".brand .lg-i").getBoundingClientRect().height')>31); pg.screenshot(path=SH+'menu_fechado.png'); pg.close()
+    # --- 360px
+    pg=b.new_page(viewport={'width':360,'height':740},has_touch=True,is_mobile=True); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL)
+    ok('360px: splash sem scroll horizontal', not hscroll(pg)); pg.wait_for_selector('#splash',state='detached',timeout=6000)
+    ok('360px: login sem scroll horizontal nem texto fora', not hscroll(pg) and not overflowing(pg), overflowing(pg)); pg.screenshot(path=SH+'login_360.png')
+    ok('360px: animação mais lenta (7s)', pg.evaluate('getComputedStyle(document.querySelector("#lgimg")).animationDuration')=='7s')
+    pg.tap('[data-u=u4]'); pg.wait_for_selector('#main h1')
+    for k in ['dashboard','financeiro','laboratorio','desempenho']:
+        pg.tap('#mb'); pg.wait_for_timeout(250); pg.tap(f'.mi[data-k={k}]'); pg.wait_for_timeout(250)
+        ok(f'360px: {k} sem scroll horizontal nem texto fora do ecrã', not hscroll(pg) and not overflowing(pg), overflowing(pg))
+        if k=='dashboard': pg.screenshot(path=SH+'dashboard_360.png')
+        if k=='financeiro': pg.screenshot(path=SH+'fin_360.png')
+    pg.tap('#mb'); pg.wait_for_timeout(300); ok('360px: menu lateral abre como gaveta', pg.evaluate('document.querySelector("#app").classList.contains("open") && document.querySelector("#side").getBoundingClientRect().left>=0')); pg.screenshot(path=SH+'gaveta_360.png')
+    ok('360px: topo com logo de 32px', abs(pg.evaluate('document.querySelector(".toplogo img").getBoundingClientRect().height')-32)<.6)
+    pg.close()
+    # --- Financeiro 1366
+    pg=b.new_page(viewport={'width':1366,'height':768}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL); login(pg,'u6'); pg.click('.mi[data-k=financeiro]')
+    ok('financeiro: tabs e conta do doente', 'Total gasto' in pg.inner_text('#fbody') and 'Custo por dia' in pg.inner_text('#fbody')); pg.screenshot(path=SH+'financeiro.png')
+    tot=lambda: pg.inner_text('#fbody .g4 .card:nth-child(2) .v')
+    pago0=tot(); pg.click('#lt [data-a]:nth-of-type(1)') if False else None
+    pg.click('#lt tbody tr:first-child [data-a]'); pg.click('#mod footer .pri'); pg.wait_for_timeout(200)
+    ok('liquidar lançamento pendente', 'Marcado como pago' in pg.inner_text('#toasts') and tot()!=pago0, (pago0,tot()))
+    pg.click('#lt tbody tr:first-child [data-a]'); pg.click('#mod footer .pri'); pg.wait_for_timeout(200)
+    ok('lançamento pago não pode ser alterado', 'não pode ser alterado' in pg.inner_text('#toasts') or 'Não permitido' in pg.inner_text('#toasts')); pg.keyboard.press('Escape')
+    pg.click('#lt tbody tr:first-child [data-a]'); pg.click('#mod footer .peri'); pg.wait_for_timeout(150); ok('estorno sem motivo é recusado', 'motivo' in pg.inner_text('#toasts').lower() and pg.is_visible('#mod.on'))
+    pg.fill('#af [name=reason]','Doente errado'); pg.click('#mod footer .peri'); pg.wait_for_timeout(200); ok('estorno com motivo cria registo negativo', 'Estorno registado' in pg.inner_text('#toasts') and 'Estorno' in pg.inner_text('#lt'))
+    pg.click('.tab[data-tab=sempreco]'); ok('sem preço: HD e DREN em fila', 'HD' in pg.inner_text('#fbody') and 'DREN' in pg.inner_text('#fbody'))
+    n0=pg.inner_text('.tab[data-tab=sempreco]'); pg.click('#fbody [data-d^=HD]'); pg.click('#mod footer .pri'); ok('preço vazio é recusado com mensagem', pg.is_visible('#mod .f.err'))
+    pg.fill('#f_price','40000'); pg.click('#mod footer .pri'); pg.wait_for_timeout(200); pg.click('.tab[data-tab=sempreco]'); ok('definir preço transforma a fila em lançamento', 'HD' not in pg.inner_text('#fbody') and 'DREN' in pg.inner_text('#fbody'))
+    pg.click('.tab[data-tab=precos]'); pg.click('#pt [data-e]'); pg.fill('#f_price','27000'); pg.click('#mod footer .pri'); pg.wait_for_timeout(200); ok('alterar preço cria nova versão (histórico mantém a anterior)', all(x in re.sub(r'\D','',pg.inner_text('#ph')) for x in ['500000','2700000']))
+    pg.click('.tab[data-tab=rel]'); ok('relatório por serviço com total', 'TOTAL' in pg.inner_text('#rbody')); pg.screenshot(path=SH+'fin_rel.png')
+    for by in ['paciente','profissional','convenio','periodo']:
+        pg.select_option('#rb',by); pg.wait_for_timeout(80)
+    ok('relatórios por doente, profissional, convénio e período', 'TOTAL' in pg.inner_text('#rbody'))
+    pg.close()
+    # perfis
+    for u,vis in [('u1',False),('u2',False),('u3',False),('u5',True),('u4',True),('u6',True)]:
+        pg=b.new_page(viewport={'width':1366,'height':768}); pg.goto(URL); login(pg,u)
+        ok(f'perfil {u}: menu Financeiro {"visível" if vis else "oculto"}', (pg.locator('.mi[data-k=financeiro]').count()>0)==vis)
+        if u=='u5': pg.click('.mi[data-k=financeiro]'); ok('farmacêutico vê valores mas não altera', pg.is_disabled('[data-new]') and 'Total gasto' in pg.inner_text('#fbody'))
+        pg.close()
+    b.close()
+ok('sem erros JS', not errs, errs[:3]); print(sum(res),'ok,',len(res)-sum(res),'falhas'); sys.exit(0 if all(res) else 1)

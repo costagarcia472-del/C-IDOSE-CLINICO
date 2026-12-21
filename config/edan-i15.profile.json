@@ -1,0 +1,36 @@
+{
+  "_aviso": "PERFIL GENÉRICO. Não vem do manual da EDAN (ainda não disponível). Ajustar este ficheiro quando houver o manual de interface LIS/HL7 do i15; não é preciso alterar código.",
+  "hl7": {
+    "version": "2.3.1",
+    "appName": "CEIDOSE", "facilityName": "HOSPITAL",
+    "deviceApp": "EDANi15", "deviceFacility": "LAB",
+    "resultType": "ORU^R01", "orderType": "ORM^O01",
+    "commandType": "EQU^U01", "commandSegment": "ZCM", "statusSegment": "ZST",
+    "worklistQueryType": "QRY^Q01", "worklistResponseType": "RSP^K11",
+    "commands": ["PING", "STATUS", "RESEND", "CANCEL", "CALIB", "QC"]
+  },
+  "analyteAliases": {
+    "PH": "pH", "PCO2": "pCO2", "PO2": "pO2", "HCO3": "HCO3", "HCO3-": "HCO3", "HCO3ACT": "HCO3",
+    "BE": "BE", "BEB": "BE", "BEECF": "BE", "SO2": "SO2", "SAO2": "SO2",
+    "NA": "Na", "NA+": "Na", "K": "K", "K+": "K", "CA": "Ca", "CA++": "Ca", "CA2+": "Ca", "CL": "Cl", "CL-": "Cl",
+    "LAC": "Lac", "LACTATO": "Lac", "LACTATE": "Lac", "GLU": "Glu", "GLICOSE": "Glu", "GLUCOSE": "Glu",
+    "HB": "Hb", "THB": "Hb", "HCT": "Hct"
+  },
+  "_ranges_aviso": "Valores gerais de adulto, a rever e aprovar pelo laboratório. Formato: [ref_min, ref_max, critico_min, critico_max]; null = sem limite.",
+  "ranges": {
+    "pH": {"unit": "", "ref": [7.35, 7.45], "crit": [7.20, 7.60]},
+    "pCO2": {"unit": "mmHg", "ref": [35, 45], "crit": [20, 70]},
+    "pO2": {"unit": "mmHg", "ref": [80, 100], "crit": [40, null]},
+    "HCO3": {"unit": "mmol/L", "ref": [22, 26], "crit": [10, 40]},
+    "BE": {"unit": "mmol/L", "ref": [-2, 2], "crit": [-10, 10]},
+    "SO2": {"unit": "%", "ref": [95, 100], "crit": [75, null]},
+    "Na": {"unit": "mmol/L", "ref": [135, 145], "crit": [120, 160]},
+    "K": {"unit": "mmol/L", "ref": [3.5, 5.0], "crit": [2.5, 6.5]},
+    "Ca": {"unit": "mmol/L", "ref": [1.12, 1.32], "crit": [0.8, 1.6]},
+    "Cl": {"unit": "mmol/L", "ref": [98, 107], "crit": [80, 120]},
+    "Lac": {"unit": "mmol/L", "ref": [0.5, 2.0], "crit": [null, 4.0]},
+    "Glu": {"unit": "mmol/L", "ref": [3.9, 5.6], "crit": [2.8, 22]},
+    "Hb": {"unit": "g/dL", "ref": [12, 17], "crit": [6, 20]},
+    "Hct": {"unit": "%", "ref": [36, 50], "crit": [18, 60]}
+  }
+}
