@@ -13,7 +13,9 @@ class Auth {
   createUser(u, pin) {
     if (!u || !u.id || !u.name || ROLES.indexOf(u.role) < 0) throw new Error('Utilizador inválido (id, nome e função válidos são obrigatórios)');
     if (!/^\d{6,12}$/.test(String(pin || ''))) throw new Error('O PIN deve ter 6 a 12 algarismos');
-    if (/^(\d)\1+$/.test(pin) || '0123456789'.indexOf(pin) >= 0 || '9876543210'.indexOf(pin) >= 0) throw new Error('PIN demasiado simples (algarismos repetidos ou sequência)');
+    const d = pin.split('').map(Number), df = d.slice(1).map((x, i) => (x - d[i] + 10) % 10);
+    const periodico = [1, 2, 3].some(k => k < d.length && d.every((x, i) => x === d[i % k]));
+    if (periodico || df.every(x => x === 1) || df.every(x => x === 9)) throw new Error('PIN demasiado simples (algarismos repetidos ou em sequência, como 123456 ou 1234567890). Escolha outro.');
     const salt = crypto.randomBytes(16).toString('hex'); this.db.prepare('INSERT INTO app_users(id,name,role,label,service,professional_id,pin_salt,pin_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?)').run(u.id, u.name, u.role, u.label || null, u.service || null, u.professionalId || null, salt, hash(pin, salt), this.now()); this._audit(u.id, 'utilizador-criado', { role: u.role });
   }
   listPublic() { return this.db.prepare('SELECT id,name,role,label FROM app_users WHERE active=1 ORDER BY name').all(); } // nunca devolve hash/sal

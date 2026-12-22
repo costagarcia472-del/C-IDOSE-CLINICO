@@ -17,13 +17,16 @@ O fluxo tem cinco blocos: `verificar` (diz que ficheiro falta), `smoke-node16` (
 Se faltar algum ficheiro, o bloco `verificar` falha e lista exactamente quais.
 
 ## Primeiro arranque
-Sem utilizadores, o ecrã de entrada pede nome e PIN (6 a 12 algarismos) da Direcção. Só funciona uma vez. Os restantes utilizadores criam-se em Sistema → Criar utilizador.
+Sem utilizadores, o ecrã de entrada pede nome e PIN (6 a 12 algarismos) da Direcção. Só funciona uma vez. Os restantes utilizadores criam-se em Configurações → Criar utilizador.
+
+## O CÉIDOSE é o sistema principal
+Doentes, internamento, actos, dispositivos e farmácia gravam-se no CÉIDOSE. O v5 só importa histórico (leitura; nunca é alterado). Em Configurações (Direcção): escolher a base do v5, **Testar ligação** e **Importar do v5 agora**. Sem configuração aparece «v5 não configurado». Detalhe em `docs/15-paginas-da-aplicacao.md`.
 
 ## Configuração
 Ficheiro `ceidose.config.json` na pasta de dados da aplicação (`%APPDATA%\CEIDOSE`). Exemplo em `docs/ceidose.config.exemplo.json`. Principais campos: `v5.dbFile` (caminho do ficheiro `ceidose.sqlite` do servidor v5, para importar), `avaliacao.modo` (`producao` por defeito: só calculam scores com validação clínica registada), `sessaoInactividadeMin`, `moeda`.
 
 ## Comandos (programadores)
-- `node tests/run-all.js` — testes (Node 22).
+- `node tests/run-all.js` — testes (Node 22). Interface: `python tests/real-pages.test.py` (Playwright).
 - `node tools/verificar-projecto.js` — confirma que o projecto está completo.
 - `python renderer/build_real.py` — gera `dist/index.html`.
 - `node tools/criar-utilizador.js <db> <id> "<Nome>" <papel> <PIN> [serviço]`.

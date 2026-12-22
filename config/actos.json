@@ -1,0 +1,14 @@
+{
+  "_nota": "Catálogo inicial de actos (código = código de preço no Financeiro). A Direcção pode acrescentar outros em Atendimento. Rever com a chefia clínica.",
+  "actos": [
+    { "code": "HD", "label": "Sessão de hemodiálise / TSFR", "kind": "dialise" },
+    { "code": "CVC", "label": "Cateter venoso central", "kind": "procedimento" },
+    { "code": "INTUBACAO", "label": "Intubação orotraqueal", "kind": "procedimento" },
+    { "code": "ASPIRACAO", "label": "Aspiração de secreções", "kind": "procedimento" },
+    { "code": "SNG", "label": "Sonda nasogástrica", "kind": "procedimento" },
+    { "code": "SVD", "label": "Sonda vesical", "kind": "procedimento" },
+    { "code": "PENSO", "label": "Penso / tratamento de ferida", "kind": "procedimento" },
+    { "code": "GASOMETRIA", "label": "Colheita de gasometria", "kind": "procedimento" },
+    { "code": "CONSULTA", "label": "Observação médica", "kind": "procedimento" }
+  ]
+}

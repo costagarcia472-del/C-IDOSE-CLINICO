@@ -1,0 +1,126 @@
+# Percorre TODAS as páginas da aplicação real (dist/index.html) sobre o roteador IPC real e uma base v5 fictícia.
+import subprocess, time, sys, os, shutil, tempfile
+from playwright.sync_api import sync_playwright
+V5=os.environ.get('V5_DIR','/tmp/v5/ceidose-lan')
+if not os.path.isdir(V5): print('(v5 não encontrado: teste ignorado)'); sys.exit(0)
+tmp=tempfile.mkdtemp(prefix='fx-'); r=subprocess.run(['node','--no-warnings','tools/make-fixture-v5.js',V5,tmp],capture_output=True,text=True)
+if r.returncode: print(r.stderr); sys.exit(1)
+dbf=r.stdout.strip().split('\n')[-1]
+env=dict(os.environ,PICK_PATH=dbf); env.pop('V5_DB',None)
+srv=subprocess.Popen(['node','--no-warnings','-r','./tests/node16-shim.js','tests/real-ui.test.js','8767'],env=env); time.sleep(4)
+BRIDGE=open('tests/real-ui.test.py').read().split('BRIDGE="""')[1].split('"""')[0]
+ok=bad=0
+def t(n,c):
+    global ok,bad
+    if c: ok+=1; print('  ok  ',n)
+    else: bad+=1; print('  FAIL',n)
+try:
+  with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1200,'height':800}); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
+    pg.add_init_script(BRIDGE); pg.goto('http://127.0.0.1:8767/'); pg.wait_for_timeout(1500)
+    seen=[]
+    def go(k): pg.click('#menu .mi[data-k=%s]'%k); pg.wait_for_timeout(500); seen.append(pg.inner_text('#main'))
+    def main(): return pg.inner_text('#main')
+    pg.fill('#bn','Dir. Teste'); pg.fill('#bp','482916'); pg.click('#bb'); pg.wait_for_timeout(1000)
+    t('Direcção vê as 11 áreas', pg.locator('#menu .mi').count()==11)
+    go('sistema'); t('sem configuração: mostra «v5 não configurado» e importar está desligado', 'v5 não configurado' in main() and pg.locator('#v5im').is_disabled())
+    pg.click('#v5p1'); pg.wait_for_timeout(500); t('botão Escolher preenche o caminho', pg.input_value('#v5db')==dbf)
+    pg.fill('#v5db','/nao/existe.sqlite'); pg.click('#v5ts'); pg.wait_for_timeout(600); t('Testar ligação: ficheiro inexistente dá erro claro', 'não encontrado' in main().lower())
+    pg.fill('#v5db',dbf); pg.fill('#v5dir',V5); pg.click('#v5ts'); pg.wait_for_timeout(800); t('Testar ligação: OK com contagens', 'Ligação OK' in main() and 'Doentes: 3' in main())
+    pg.click('#v5im'); pg.wait_for_timeout(2500); t('Importar do v5 agora: relatório com novos/existentes', 'Importação concluída' in main() and 'doentes' in main())
+    pg.click('#v5im'); pg.wait_for_timeout(2500); t('importar de novo não duplica', pg.evaluate("()=>RealApi.cl.pacientes().length")==3)
+    # utilizadores
+    pg.evaluate("""()=>{const P='482916';const mk=(id,name,role,extra)=>RealApi.criarUtilizador(Object.assign({id,name,role,label:role},extra||{}),'739201');
+      mk('enf-1','Enf. Teste Um','enfermagem',{professionalId:'usr_enf1'});mk('fat-1','Fat. Teste','faturacao');mk('lab-1','Lab. Teste','laboratorio');mk('ch-1','Chefe Teste','chefe_servico',{service:'Cuidados Intensivos'});mk('ch-2','Chefe Outro','chefe_servico',{service:'Outro Serviço'});mk('farm-1','Farm. Teste','farmaceutico');}""")
+    # dashboard
+    go('dashboard'); m=main(); t('dashboard com actos do v5 e sem texto fictício', 'Intubação' in m and 'fictíci' not in m.lower() and 'demonstração' not in m.lower())
+    # pacientes
+    go('pacientes'); m=main(); t('pacientes: 2 internados do v5, alta escondida', 'Doente Teste A' in m and 'Doente Teste C' not in m)
+    pg.select_option('#pf',''); pg.wait_for_timeout(200); t('filtro Todos mostra o doente com alta', 'Doente Teste C' in main())
+    pg.select_option('#pf','internado'); pg.click('tr.clk >> nth=0'); pg.wait_for_timeout(400); md=pg.inner_text('#mod'); t('ficha do doente: identificação, vitais, actos, dispositivo, medicação', all(x in md for x in ['Pneumonia grave','FC','Cateter venoso central','Noradrenalina']))
+    pg.keyboard.press('Escape')
+    go('atendimento'); t('atendimento lista 4 actos', '4 registos' in main())
+    go('internamento'); t('internamento: 2 internados, 1 dispositivo activo', 'Internados (2)' in main()); pg.click('[data-tab=dispositivos]'); pg.wait_for_timeout(300); t('dispositivos listados', 'Jugular D' in main()); pg.click('[data-tab=dialise]'); pg.wait_for_timeout(300); t('diálise listada', 'Doente Teste B' in main())
+    go('farmacia'); m=main(); t('farmácia: alerta de stock baixo e validade', 'stock no mínimo' in m and 'Expirado' in m)
+    pg.click('[data-tab=movimentos]'); pg.wait_for_timeout(300); t('movimentos de stock', 'entrada' in main()); pg.click('[data-tab=administracoes]'); pg.wait_for_timeout(300); t('administrações', 'Noradrenalina' in main() and 'Enf. Teste Um' in main())
+    go('relatorios'); t('relatórios agregados sem nomes de doentes', 'Actos por tipo (4)' in main() and 'Doente Teste' not in main())
+    go('avaliacao'); t('avaliação clínica abre', 'Doente Teste A' in main())
+    # financeiro: preços -> cobranças
+    go('financeiro'); t('financeiro: 4 actos sem preço', 'Sem preço' in main() and '4' in main())
+    res=pg.evaluate("""()=>{const f=RealApi.fin;const o={};['CVC','INTUBACAO','ASPIRACAO','HD'].forEach((c,i)=>f.setPrice({code:c,name:c,type:i==3?'dialise':'procedimento',payer:'Particular',unitPrice:1000*(i+1)}));
+      o.unpriced=f.unpriced().length;o.ch=f.charges({});o.n=o.ch.length;const a=f.account('p1');o.tot=a.totals;o.per=a.period;const id=o.ch.find(c=>c.patient_id==='p1').uuid;f.settle([id],'pago');f.reverse(o.ch.find(c=>c.patient_id==='p2').uuid,'teste');o.rev=f.reversedBy(o.ch.find(c=>c.patient_id==='p2').uuid);o.rep=f.report('paciente').rows.map(r=>r.key);o.aud=f.audit().length;return o}""")
+    t('preços resolvem os 4 actos em lançamentos', res['unpriced']==0 and res['n']==4)
+    t('conta do doente tem período preenchido', res['per']['from'] and res['per']['to'])
+    t('liquidar, estornar e reversedBy funcionam', res['rev'] is True)
+    t('relatório por doente mostra nomes', 'Doente Teste A' in res['rep'])
+    t('auditoria financeira registada', res['aud']>=4)
+    pg.evaluate("()=>PageFin.render(document.querySelector('#main'),RealApi)"); pg.wait_for_timeout(400); t('financeiro renderiza com dados e sem texto fictício', 'fictíci' not in main().lower() and 'demonstração' not in main().lower())
+    # desempenho
+    go('desempenho'); m=main(); t('desempenho: sem texto fictício e com profissionais do v5', 'fictíci' not in m.lower() and 'Dr. Teste Um' in m)
+    k=pg.evaluate("()=>JSON.stringify(RealApi.perf.individual({professionalId:'usr_med1',from:'2020-01-01',to:'2099-01-01',granularity:'dia'}).kpis)"); t('KPIs do desempenho calculados com os actos do v5', k.count('null')<len(k) and 'atendimentos' in k)
+    pg.click('.tab >> nth=1'); pg.wait_for_timeout(400); t('comparativo abre', 'Serviço' in main() or 'Cuidados' in main())
+    pg.click('.tab >> nth=2'); pg.wait_for_timeout(400); t('log de acessos ao desempenho (Direcção)', 'log' in main().lower() or 'acesso' in main().lower())
+    # laboratório
+    go('laboratorio'); m=main(); t('laboratório: sem aba Simulador', 'Simulador' not in m and 'Configuração' in m)
+    pg.click('[data-manual]'); pg.wait_for_timeout(300); pg.select_option('#mod select[name=pid]','p1'); pg.fill('#mod input[name=pH]','7.10'); pg.fill('#mod input[name=pCO2]','60'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(500)
+    t('resultado manual crítico guardado', 'CRÍTICO' in main())
+    pg.click('tr.clk >> nth=0'); pg.wait_for_timeout(300); pg.click('#mod button:has-text("Validar resultado")'); pg.wait_for_timeout(500); t('validar resultado', 'Validado' in main())
+    pg.click('[data-tab=config]'); pg.wait_for_timeout(300); t('configuração real (só TCP)', 'Porta série' not in main())
+    pg.fill('#cfg input[name=host]','127.0.0.1'); pg.fill('#cfg input[name=port]','1'); pg.click('#sv'); pg.wait_for_timeout(1500)
+    t('guardar configuração não rebenta (mostra aviso de ligação)', len([e for e in errs if 'pageerror' in e])==0)
+    cfg=pg.evaluate("()=>RealApi.gas.config()"); t('configuração gravada no motor', cfg['host']=='127.0.0.1' and cfg['port']==1)
+    pg.click('[data-cmd=PING]'); pg.wait_for_timeout(800); t('comando sem equipamento ligado falha com mensagem, sem erro', 'não ligado' in pg.inner_text('#toasts').lower() or 'ligado' in pg.inner_text('body').lower())
+    dev=pg.evaluate("()=>RealApi.gas.device()"); t('semáforo do equipamento vermelho sem ligação', dev['level']=='vermelho')
+    d=pg.evaluate("()=>RealApi.dashboard().criticos"); t('dashboard conta críticos por validar (0 após validar)', d==0)
+    # ---- gravação pela interface (CÉIDOSE é o sistema principal)
+    def mbtn(txt): pg.click('#mod button:has-text("%s")'%txt); pg.wait_for_timeout(500)
+    go('pacientes'); pg.click('#pn'); pg.wait_for_timeout(300); pg.fill('#f_nm','Paciente Novo'); pg.fill('#f_ni','50'); pg.fill('#f_ns','Cuidados Intensivos'); pg.fill('#f_nd','Choque séptico'); mbtn('Registar')
+    t('novo doente registado e ficha aberta com processo', 'Paciente Novo' in pg.inner_text('#mod') and 'P-' in pg.inner_text('#mod'))
+    mbtn('Admitir'); pg.fill('#f_ab','UCI-09'); mbtn('Admitir'); pg.wait_for_timeout(300); t('admitir pela interface', 'Paciente Novo' in main() and 'UCI-09' in main())
+    pg.click('#pn'); pg.wait_for_timeout(300); pg.fill('#f_nm','paciente novo'); pg.fill('#f_ni','50'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(400); t('nome+idade repetidos pedem confirmação', 'Já existe' in pg.inner_text('body') and pg.evaluate("()=>RealApi.cl.pacientes().filter(p=>p.name.toLowerCase()==='paciente novo').length")==1); pg.keyboard.press('Escape')
+    pg.click('#pn'); pg.wait_for_timeout(300); pg.fill('#f_nm','X'); pg.fill('#f_ni','40'); pg.fill('#f_npr', pg.evaluate("()=>RealApi.cl.pacientes().find(p=>p.name==='Paciente Novo').process")); pg.click('#mod button[data-save]'); pg.wait_for_timeout(500); t('processo repetido é recusado com mensagem', 'Já existe' in pg.inner_text('body')); pg.keyboard.press('Escape')
+    go('atendimento'); pg.click('#ar'); pg.wait_for_timeout(300); pg.select_option('#f_rp', label=[o for o in pg.locator('#f_rp option').all_inner_texts() if 'Paciente Novo' in o][0]); pg.select_option('#f_rt','CVC'); mbtn('Registar'); t('registar acto pela interface', 'Paciente Novo' in main() and 'Cateter venoso central' in main())
+    pg.click('#ar'); pg.wait_for_timeout(300); pg.select_option('#f_rp', label=[o for o in pg.locator('#f_rp option').all_inner_texts() if 'Paciente Novo' in o][0]); pg.select_option('#f_rt','HD'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(400); t('hemodiálise sem duração é recusada', 'duração' in pg.inner_text('body').lower()); pg.fill('#f_rd','180'); mbtn('Registar'); t('hemodiálise com duração gravada', main().count('Paciente Novo')>=2)
+    t('actos novos geraram cobranças no Financeiro (preço existente)', pg.evaluate("()=>{const id=RealApi.cl.pacientes().find(p=>p.name==='Paciente Novo').id;return RealApi.fin.charges({pid:id}).filter(c=>c.kind==='cobranca').length}")>=2)
+    pg.click('tr.clk:has-text("Paciente Novo") >> nth=0'); pg.wait_for_timeout(300); mbtn('Anular acto'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(400); t('anular exige motivo', 'motivo' in pg.inner_text('body').lower()); pg.fill('#f_vm','registado por engano'); mbtn('Anular'); t('acto anulado fica marcado', 'anulado' in main())
+    go('internamento'); pg.click('[data-tab=dispositivos]'); pg.wait_for_timeout(300); pg.click('#da'); pg.wait_for_timeout(300); pg.select_option('#f_dp', label=[o for o in pg.locator('#f_dp option').all_inner_texts() if 'Paciente Novo' in o][0]); pg.fill('#f_dt','CVC'); pg.fill('#f_dl','Femoral'); mbtn('Registar'); t('dispositivo registado pela interface', 'Femoral' in main())
+    go('farmacia'); pg.click('[data-tab=stock]'); pg.wait_for_timeout(200); pg.click('#fm'); pg.wait_for_timeout(300); pg.fill('#f_mn','Heparina'); pg.fill('#f_ms','5000 UI'); pg.fill('#f_mm','2'); mbtn('Criar'); t('medicamento criado', 'Heparina' in main())
+    pg.click('tr.clk:has-text("Heparina")'); pg.wait_for_timeout(300); pg.fill('#f_mq','10'); mbtn('Registar'); t('entrada de stock', '10' in main())
+    pg.click('#fa'); pg.wait_for_timeout(300); pg.select_option('#f_ap', label=[o for o in pg.locator('#f_ap option').all_inner_texts() if 'Paciente Novo' in o][0]); pg.select_option('#f_am', label=[o for o in pg.locator('#f_am option').all_inner_texts() if 'Heparina' in o][0]); pg.fill('#f_ad','5000 UI'); mbtn('Registar administração'); pg.click('[data-tab=administracoes]'); pg.wait_for_timeout(300); t('administração registada e visível', 'Heparina' in main() and 'Paciente Novo' in main())
+    t('stock desceu para 9', pg.evaluate("()=>RealApi.cl.farmacia().meds.find(m=>m.nome.indexOf('Heparina')>=0).qty")==9)
+    pg.click('[data-tab=stock]'); pg.wait_for_timeout(200); pg.click('tr.clk:has-text("Heparina")'); pg.wait_for_timeout(300); pg.select_option('#f_mt','saida'); pg.fill('#f_mq','1'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(400); t('saída de stock sem motivo é recusada', 'motivo' in pg.inner_text('body').lower()); pg.keyboard.press('Escape')
+    go('pacientes'); pg.click('tr.clk:has-text("Paciente Novo") >> nth=0'); pg.wait_for_timeout(300); mbtn('Dar alta'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(500); t('alta registada pela interface', 'Paciente Novo' not in main())
+    # perfis
+    def login(uid,pin='739201'):
+        pg.click('#out'); pg.wait_for_timeout(300)
+        pg.click('#login [data-u="%s"]'%uid); pg.wait_for_timeout(200); pg.fill('#f_pin',pin); pg.click('#mod button[data-save]'); pg.wait_for_timeout(1200)
+    def menu(): return pg.evaluate("()=>[...document.querySelectorAll('#menu .mi')].map(b=>b.dataset.k)")
+    login('enf-1'); m=menu(); t('enfermagem: sem Financeiro, Relatórios', 'financeiro' not in m and 'relatorios' not in m and 'laboratorio' in m and 'avaliacao' in m)
+    go('desempenho'); t('enfermeiro vê só o seu desempenho (1 profissional)', pg.evaluate("()=>RealApi.perf.professionals().length")==1)
+    try: pg.evaluate("()=>RealApi.fin.charges({})"); t('enfermagem bloqueada nos valores', False)
+    except Exception: t('enfermagem bloqueada nos valores', True)
+    login('fat-1'); m=menu(); t('facturação: Financeiro, sem Avaliação/Atendimento', 'financeiro' in m and 'avaliacao' not in m and 'atendimento' not in m)
+    go('financeiro'); t('facturação vê os lançamentos', 'Doente Teste' in main())
+    try: pg.evaluate("()=>RealApi.v5.ficha('p1')"); t('facturação sem ficha clínica', False)
+    except Exception: t('facturação sem ficha clínica', True)
+    login('lab-1'); m=menu(); t('laboratório: sem Avaliação, Financeiro, Atendimento', 'laboratorio' in m and 'financeiro' not in m and 'avaliacao' not in m)
+    go('laboratorio'); t('laboratório pode abrir configuração', pg.evaluate("()=>RealApi.can('gas.config')"))
+    login('farm-1'); m=menu(); t('farmácia: Farmácia e Financeiro', 'farmacia' in m and 'financeiro' in m and 'pacientes' in m)
+    login('ch-1'); go('pacientes'); t('Chefe do serviço vê os seus doentes', 'Doente Teste A' in main())
+    go('relatorios'); t('Chefe vê relatórios do seu serviço', 'Actos por tipo' in main())
+    login('ch-2'); go('pacientes'); t('Chefe de outro serviço NÃO vê doentes', 'Doente Teste A' not in main())
+    go('relatorios'); t('relatório do outro serviço vazio', 'Actos por tipo (0)' in main())
+    t('sem scroll horizontal (1200px)', pg.evaluate('document.documentElement.scrollWidth<=1200'))
+    pg.set_viewport_size({'width':360,'height':740})
+    for k in ['dashboard','pacientes','internamento','farmacia','relatorios']:
+        pg.click('#mb'); pg.wait_for_timeout(200)
+        if pg.locator('#menu .mi[data-k=%s]'%k).count(): pg.click('#menu .mi[data-k=%s]'%k); pg.wait_for_timeout(400)
+        t('360px sem scroll horizontal: '+k, pg.evaluate('document.documentElement.scrollWidth<=360'))
+    print([ (x[:60], [w for w in ['fictíci','demonstração'] if w in x.lower()]) for x in seen if 'fictíci' in x.lower() or 'demonstração' in x.lower()])
+    t('nenhuma página mostra texto de demonstração/fictício', not [x for x in seen if 'fictíci' in x.lower() or 'demonstração' in x.lower()])
+    t('sem erros JavaScript nem CSP', not [e for e in errs if 'Failed to load resource' not in e])
+    if errs: print(errs[:5])
+finally:
+  srv.kill(); shutil.rmtree(tmp,ignore_errors=True)
+print('%d ok, %d falhas'%(ok,bad)); sys.exit(1 if bad else 0)

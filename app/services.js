@@ -2,14 +2,19 @@
 // Liga todos os módulos à base de dados local e ao provider do v5. Um único sítio de "wiring".
 const { openDb } = require('./db'); const { Auth } = require('./auth'); const { V5Provider } = require('./v5-provider');
 const { AvaliacaoService } = require('../modules/avaliacao/service'); const { FinService } = require('../modules/financeiro/service');
+const { ClinService } = require('../modules/clinico/service'); const { feedAct, voidAct } = require('../adapters/v5-readonly/sync'); const fs = require('fs'), path = require('path');
 const { PerfService } = require('../modules/desempenho/service'); const { GasService } = require('../modules/gasometro/service');
 function createServices(cfg, deps) {
   deps = deps || {}; const d = deps.db || openDb(cfg.dbFile), db = d.db, v5 = new V5Provider(cfg.v5, deps.v5deps), now = deps.now;
   const avCfg = Object.assign({}, cfg.avaliacao || {}); const auth = new Auth({ db, now, idleMin: cfg.sessaoInactividadeMin });
-  const aval = new AvaliacaoService({ db, now, patientInfo: v5.patientInfoFn(), gasInterpreter: v5.gasInterpreter(), config: avCfg });
-  const fin = new FinService({ db, now, patientInfo: id => { const i = v5.infoOf(id); return i ? { name: i.nome } : null; }, currency: cfg.moeda || 'AOA' });
+  let clin = null; const cinfo = id => clin ? clin.avalInfo(id) : null; // o CÉIDOSE é a fonte principal dos doentes
+  const aval = new AvaliacaoService({ db, now, patientInfo: cinfo, gasInterpreter: v5.gasInterpreter(), config: avCfg });
+  const fin = new FinService({ db, now, patientInfo: id => { const i = cinfo(id); return i ? { name: i.name } : null; }, currency: cfg.moeda || 'AOA' });
   const perf = new PerfService({ db, now, secret: cfg.segredoDesempenho });
-  const gas = new GasService({ db, patientResolver: id => { const i = v5.infoOf(id); return i ? { id, name: i.nome, bed: i.cama } : null; }, config: cfg.gasometro || {} });
-  return { driver: d.driver, db, auth, v5, aval, fin, perf, gas, close() { try { gas.stop(); } catch (e) { } try { db.close(); } catch (e) { } } };
+  const gas = new GasService({ db, patientResolver: id => { const i = cinfo(id); return i ? { id, name: i.name, bed: i.bed } : null; }, config: cfg.gasometro || {} });
+  let actTypes = []; try { actTypes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'actos.json'), 'utf8')).actos; } catch (e) { }
+  const feedCfg = { perf, fin, config: (cfg.v5 || {}).sync };
+  clin = new ClinService({ db, now, actTypes, onAct: a => feedAct(feedCfg, a), onVoid: (a, why) => voidAct(feedCfg, a, why) });
+  return { driver: d.driver, db, cfg, cfgFile: deps.cfgFile || null, auth, v5, clin, aval, fin, perf, gas, close() { try { gas.stop(); } catch (e) { } try { db.close(); } catch (e) { } } };
 }
 module.exports = { createServices };

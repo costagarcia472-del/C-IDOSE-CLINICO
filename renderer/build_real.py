@@ -2,7 +2,7 @@
 import os, base64
 d=os.path.dirname(os.path.abspath(__file__)); root=os.path.dirname(d)
 r=lambda f:open(os.path.join(d,f),encoding='utf8').read()
-js='\n'.join(r(f) for f in ['components.js','real-api.js','pages/avaliacao.js','shell-real.js'])
+js='\n'.join(r(f) for f in ['components.js','real-api.js','pages/dashboard.js','pages/gasometria.js','pages/financeiro.js','pages/desempenho.js','pages/avaliacao.js','pages/clinico.js','shell-real.js'])
 def du(f): return 'data:image/png;base64,'+base64.b64encode(open(os.path.join(d,'assets',f),'rb').read()).decode()
 html=r('index.html').replace('@@TRIBAL',du('logo-tribal.png')).replace('@@ICONE',du('logo-icone.png')).replace('@@NOME',du('logo-nome.png')).replace('/*@CSS*/',r('theme.css')).replace('/*@JS*/',js.replace('</script>','<\\/script>'))
 html=html.replace('Versão de demonstração com dados fictícios.','Escolha o utilizador e introduza o PIN.').replace('<p><b>Escolha o perfil:</b></p>','')

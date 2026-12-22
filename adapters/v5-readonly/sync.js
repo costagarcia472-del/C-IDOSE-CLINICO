@@ -37,4 +37,24 @@ function syncV5({ reader, perf, fin, config }) {
   });
   return rep;
 }
-module.exports = { syncV5, patientInfoFrom, SYSTEM, DEFAULTS };
+// Alimenta Desempenho e Financeiro com UM acto do CÉIDOSE (registo nativo). Mesma lógica do v5, idempotente por sourceRef.
+function feedAct({ perf, fin, config }, a) {
+  const cfg = Object.assign({}, DEFAULTS, config || {}); cfg.categoryMap = Object.assign({}, DEFAULTS.categoryMap, (config || {}).categoryMap);
+  const out = { desempenho: null, cobranca: null };
+  const role = cfg.categoryMap[a.performer_category];
+  if (a.performer_id && role) {
+    perf.addProfessional(SYSTEM, { id: a.performer_id, name: a.performer_name || a.performer_id, role, service: a.service || 'Sem serviço' });
+    perf.recordAttendance({ sourceRef: a.source_ref, professionalId: a.performer_id, patientId: a.patient_id, service: a.service, startedAt: a.at, endedAt: a.ended_at || null });
+    perf.recordProcedure({ sourceRef: a.source_ref, professionalId: a.performer_id, type: a.label, at: a.at, service: a.service }); out.desempenho = 'registado';
+  }
+  if (fin) out.cobranca = fin.registerCharge({ sourceRef: a.source_ref, patientId: a.patient_id, code: a.code, qty: 1, at: a.at, performedBy: a.performer_name, service: a.service }).status;
+  return out;
+}
+// Anulação de um acto: estorna a cobrança e regista contra-lançamento (-1) no Desempenho. O histórico não se apaga.
+function voidAct({ perf, fin }, a, reason) {
+  const out = {};
+  if (fin) { try { const c = fin.chargeBySource(a.source_ref); if (c) { fin.reverse(SYSTEM, c.uuid, 'Acto anulado: ' + reason); out.estorno = true; } else { fin.dropUnpriced(a.source_ref); out.semCobranca = true; } } catch (e) { out.estornoErro = e.message; } }
+  if (perf && a.performer_id) { try { perf.recordProcedure({ sourceRef: a.source_ref + ':anulacao', professionalId: a.performer_id, type: a.label, qty: -1, at: a.at, service: a.service }); out.desempenho = 'contra-lancamento'; } catch (e) { out.desempenhoErro = e.message; } }
+  return out;
+}
+module.exports = { syncV5, patientInfoFrom, feedAct, voidAct, SYSTEM, DEFAULTS };

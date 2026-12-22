@@ -82,6 +82,9 @@ class FinService extends EventEmitter {
     this._audit(null, 'lancamento-automatico', id, { code: pr.code, total });
     const ch = this.db.prepare('SELECT * FROM fin_charges WHERE uuid=?').get(id); this.emit('charge', ch); return { status: 'criado', charge: ch };
   }
+  // usados pelo CÉIDOSE quando um acto é anulado (sem passar por permissões de utilizador)
+  chargeBySource(ref) { return this.db.prepare("SELECT uuid FROM fin_charges WHERE (source_ref=? OR source_ref=?) AND kind='cobranca'").get(ref, ref + '#p') || null; }
+  dropUnpriced(ref) { return this.db.prepare('UPDATE fin_unpriced SET resolved=1 WHERE source_ref=? AND resolved=0').run(ref).changes; }
   listUnpriced(u) { this._need(u, 'fin.view'); return this.db.prepare('SELECT * FROM fin_unpriced WHERE resolved=0 ORDER BY created_at').all().map(r => Object.assign({}, r, { event: JSON.parse(r.event_json) })); }
   resolveUnpriced() {
     let n = 0;

@@ -1,6 +1,6 @@
 {
   "name": "ceidose-win",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "CÉIDOSE Windows (Electron 22 / Node 16): avaliação clínica, financeiro, desempenho, gasómetro",
   "author": "CÉIDOSE",
