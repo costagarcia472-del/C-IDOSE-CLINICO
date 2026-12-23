@@ -48,6 +48,30 @@ const V5 = process.env.V5_DIR || '/tmp/v5/ceidose-lan';
   console.log('Configuração e importação do v5');
   await t('sem v5 configurado: teste/importação dizem "v5 não configurado"; só a Direcção', () => { assert.strictEqual(ok('d', 'v5:test').ok, false); assert.match(ok('d', 'v5:test').motivo, /não configurado/); assert.strictEqual(fails('d', 'v5:importar', {}).code, 'V5_OFF'); fails('enf1', 'v5:test', {}, 'FORBIDDEN'); fails('enf1', 'v5:cfgSet', { dbFile: 'x.sqlite' }, 'FORBIDDEN'); });
   await t('cfgSet valida extensão e grava no ceidose.config.json; ficheiro inexistente → teste falha com motivo', () => { fails('d', 'v5:cfgSet', { dbFile: 'x.txt' }, 'VALIDATION'); ok('d', 'v5:cfgSet', { dbFile: path.join(tmp, 'nao.sqlite'), dir: '' }); assert.strictEqual(JSON.parse(fs.readFileSync(cfgFile, 'utf8')).v5.dbFile, path.join(tmp, 'nao.sqlite')); assert.match(ok('d', 'v5:test').motivo, /não encontrado/i); });
+  await t('idade: nunca 0 inventado; bebés em meses/dias; idade editável; desconhecida = —', () => {
+    const a = ok('enf1', 'pac:create', { name: 'Idade Trinta', age: '35', service: 'UCI' }); assert.strictEqual(a.age, 35); assert.strictEqual(a.ageLabel, '35 anos');
+    assert.strictEqual(ok('enf1', 'pac:create', { name: 'Bebé Meses', birthDate: '2026-09-10' }).ageLabel, '3 meses');
+    assert.strictEqual(ok('enf1', 'pac:create', { name: 'Bebé Dias', birthDate: '2026-12-05' }).ageLabel, '5 dias');
+    assert.strictEqual(ok('enf1', 'pac:create', { name: 'Idade Um', age: 1 }).ageLabel, '1 ano');
+    const u = ok('enf1', 'pac:update', { id: a.id, patch: { age: '41' } }); assert.strictEqual(u.age, 41); assert.strictEqual(u.ageLabel, '41 anos');
+    fails('enf1', 'pac:update', { id: a.id, patch: { age: '200' } }, 'VALIDATION');
+    ok('enf1', 'pac:admit', { patientId: a.id, bed: 'UCI-9', service: 'UCI', diagnosis: 'x' }); const av = ok('enf1', 'aval:patient', { id: a.id }); assert.strictEqual(av.idade, 41); assert.strictEqual(av.idadeTxt, '41 anos');
+    assert.ok(ok('enf1', 'pac:ficha', { id: a.id }).campos.some(c => c[0] === 'Idade' && c[1] === '41 anos'));
+  });
+  await t('notas SOAP/DARP: gravar, listar, permissões, imutáveis, anular com motivo, auditoria', () => {
+    const fm = ok('enf1', 'nota:formats', {}); assert.deepStrictEqual(fm.SOAP.campos.map(c => c[0]), ['S', 'O', 'A', 'P']); assert.deepStrictEqual(fm.DARP.campos.map(c => c[0]), ['D', 'A', 'R', 'P']);
+    const n = ok('enf1', 'nota:add', { patientId: p1.id, format: 'DARP', f1: 'Febril, 38,5 °C (medido)', f2: 'Administrado antipirético prescrito', f3: 'Temperatura desceu', f4: 'Reavaliar em 2 h' }); assert.strictEqual(n.format, 'DARP'); assert.strictEqual(n.campos[1].sigla, 'A'); assert.strictEqual(n.campos[1].nome, 'Acção');
+    const m = ok('med1', 'nota:add', { patientId: p1.id, format: 'SOAP', f1: 'Refere dor', f2: 'PA 120/80', f3: 'Impressão clínica X', f4: 'Repetir exames' }); assert.strictEqual(m.author, 'Med Um');
+    fails('enf1', 'nota:add', { patientId: p1.id, format: 'SOAP', f1: 'só um campo' }, 'VALIDATION'); fails('enf1', 'nota:add', { patientId: p1.id, format: 'XYZ', f1: 'a', f2: 'b' }, 'VALIDATION');
+    ['lab1', 'fat1', 'far1', 'ch1'].forEach(u => fails(u, 'nota:add', { patientId: p1.id, format: 'SOAP', f1: 'a', f2: 'b' }, 'FORBIDDEN')); fails('lab1', 'nota:list', {}, 'FORBIDDEN');
+    assert.strictEqual(ok('d', 'nota:list', { patientId: p1.id }).rows.length, 2); assert.strictEqual(ok('ch2', 'nota:list', {}).rows.length, 0);
+    assert.throws(() => S.db.prepare('DELETE FROM cl_notes').run(), /não são apagadas/); assert.throws(() => S.db.prepare("UPDATE cl_notes SET f2='alterado' WHERE id=?").run(n.id), /imutável/);
+    fails('enf2', 'nota:void', { id: n.id, reason: 'engano de doente' }, 'FORBIDDEN'); fails('enf1', 'nota:void', { id: n.id, reason: '' }, 'VALIDATION');
+    const v = ok('enf1', 'nota:void', { id: n.id, reason: 'doente errado' }); assert.strictEqual(v.status, 'anulada'); fails('enf1', 'nota:void', { id: n.id, reason: 'doente errado' }, 'CONFLICT');
+    assert.ok(ok('d', 'nota:list', { patientId: p1.id }).rows.find(x => x.id === n.id).voidReason);
+    const au = ok('d', 'clin:audit', {}); assert.ok(au.some(x => x.action === 'nota-registada') && au.some(x => x.action === 'nota-anulada'));
+    fails('enf1', 'nota:add', { patientId: p1.id, format: 'SOAP', f1: 'a', f2: 'b', at: '2030-01-01T10:00:00' }, 'VALIDATION');
+  });
   if (fs.existsSync(V5)) {
     const fx = fs.mkdtempSync(path.join(os.tmpdir(), 'fx-')); const dbf = execFileSync(process.execPath, ['--no-warnings', '-r', path.join(__dirname, 'node16-shim.js'), path.join(__dirname, '..', 'tools', 'make-fixture-v5.js'), V5, fx], { encoding: 'utf8' }).trim().split('\n').pop(); const before = fs.readFileSync(dbf);
     await t('importar do v5: traz doentes, internamentos, actos, dispositivos, farmácia; o v5 fica byte a byte igual', () => {

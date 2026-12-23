@@ -20,6 +20,10 @@ CREATE TRIGGER IF NOT EXISTS cl_pat_nodel BEFORE DELETE ON cl_patients BEGIN SEL
 CREATE TRIGGER IF NOT EXISTS cl_adm_nodel BEFORE DELETE ON cl_admissions BEGIN SELECT RAISE(ABORT,'Internamentos não são apagados'); END;
 CREATE TRIGGER IF NOT EXISTS cl_acts_nodel BEFORE DELETE ON cl_acts BEGIN SELECT RAISE(ABORT,'Actos não são apagados: anulam-se com motivo'); END;
 CREATE TRIGGER IF NOT EXISTS cl_acts_immut BEFORE UPDATE OF patient_id, code, at, performer_id, source_ref ON cl_acts BEGIN SELECT RAISE(ABORT,'Acto imutável: anule e registe de novo'); END;
+CREATE TABLE IF NOT EXISTS cl_notes (id TEXT PRIMARY KEY, patient_id TEXT NOT NULL REFERENCES cl_patients(id), admission_id TEXT, format TEXT NOT NULL CHECK(format IN ('SOAP','DARP')), f1 TEXT, f2 TEXT NOT NULL DEFAULT '', f3 TEXT NOT NULL DEFAULT '', f4 TEXT NOT NULL DEFAULT '', at TEXT NOT NULL, author_id TEXT NOT NULL, author_name TEXT, author_role TEXT, service TEXT, created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'activa', void_reason TEXT, voided_by TEXT, voided_at TEXT);
+CREATE INDEX IF NOT EXISTS ix_cl_notes_pat ON cl_notes(patient_id, at);
+CREATE TRIGGER IF NOT EXISTS cl_notes_nodel BEFORE DELETE ON cl_notes BEGIN SELECT RAISE(ABORT,'Notas clínicas não são apagadas: anulam-se com motivo'); END;
+CREATE TRIGGER IF NOT EXISTS cl_notes_immut BEFORE UPDATE OF patient_id, format, f1, f2, f3, f4, at, author_id ON cl_notes BEGIN SELECT RAISE(ABORT,'Nota imutável: anule e registe de novo'); END;
 CREATE TRIGGER IF NOT EXISTS cl_stock_nodel BEFORE DELETE ON cl_stock BEGIN SELECT RAISE(ABORT,'Movimentos de stock não são apagados'); END;
 CREATE TRIGGER IF NOT EXISTS cl_stock_noupd BEFORE UPDATE ON cl_stock BEGIN SELECT RAISE(ABORT,'Movimentos de stock são imutáveis'); END;
 CREATE TRIGGER IF NOT EXISTS cl_admins_nodel BEFORE DELETE ON cl_admins BEGIN SELECT RAISE(ABORT,'Administrações não são apagadas: anulam-se com motivo'); END;

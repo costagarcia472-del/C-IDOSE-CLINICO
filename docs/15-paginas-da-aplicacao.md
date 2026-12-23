@@ -41,3 +41,21 @@ O **CÉIDOSE é o sistema principal**: doentes, internamentos, actos, dispositiv
 - O catálogo de actos e os preços são pontos de partida: a chefia clínica e a Facturação devem rever.
 - Protocolo e comandos do i15 têm de ser confirmados com o manual do equipamento.
 - Electron, Windows 7 e o i15 real só se confirmam na sua máquina.
+
+
+## Notas clínicas SOAP e DARP (fase 14)
+Na **ficha do doente** (Pacientes → doente → «Notas clínicas») registam-se notas em dois formatos:
+
+| Formato | Campos | Uso habitual |
+|---|---|---|
+| **SOAP** | **S** Subjectivo (o que o doente diz) · **O** Objectivo (o que se vê/mede: sinais vitais, exame) · **A** Avaliação (diagnóstico/impressão clínica) · **P** Plano (tratamento, exames, retorno) | Notas médicas e gerais |
+| **DARP** | **D** Dados · **A** Acção · **R** Resposta · **P** Plano | Enfermagem (mais curto) |
+
+- Quem escreve: Enfermagem, Médico e Direcção (as mesmas permissões dos actos). O Chefe de Serviço lê e pode anular as do seu serviço. Laboratório, Facturação e Farmácia não têm acesso.
+- Pelo menos dois campos preenchidos; hora não pode ser futura nem anterior à admissão.
+- O botão «Inserir últimos sinais vitais registados» copia apenas valores que existem no registo; nunca inventa valores.
+- As notas são **imutáveis** (a base de dados recusa alterar ou apagar). Para corrigir: **Anular nota** (motivo obrigatório, mín. 5 caracteres) e registar nova. Registo e anulação ficam na auditoria clínica.
+- O CÉIDOSE não faz diagnósticos nem prescrições: o texto é sempre do profissional.
+
+## Idade do doente
+Mostra-se como «N anos»; abaixo de 2 anos em meses; abaixo de 1 mês em dias; sem dado = «—» (nunca 0). A idade e a data de nascimento são editáveis em «Editar» (Direcção, Médico, Enfermagem, Chefe de Serviço do serviço). Com data de nascimento, a idade é calculada na hora.

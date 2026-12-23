@@ -17,6 +17,7 @@ assert.ok(R.callSync('k', 'aval:estado').ok);
 const pc = R.callSync('k', 'pac:create', { name: 'Smoke Doente', age: 40, service: 'UCI' }); assert.ok(pc.ok, JSON.stringify(pc));
 assert.ok(R.callSync('k', 'pac:admit', { patientId: pc.data.id, bed: 'S-1', service: 'UCI' }).ok);
 assert.ok(R.callSync('k', 'at:register', { patientId: pc.data.id, code: 'CVC' }).ok, 'registar acto');
+assert.ok(R.callSync('k', 'nota:add', { patientId: pc.data.id, format: 'SOAP', f1: 'a', f2: 'b' }).ok, 'nota SOAP');
 assert.strictEqual(R.callSync('k', 'v5:test').data.ok, false);
 console.log('smoke-node16 OK', process.version, S.driver);
 S.close && S.close();

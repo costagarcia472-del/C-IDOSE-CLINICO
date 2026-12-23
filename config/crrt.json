@@ -1,0 +1,11 @@
+{
+  "_nota": "Catálogo editável pela equipa. Os kits listados devem ser confirmados com o manual/fornecedor de cada máquina. Qualquer máquina aceita também «Outro kit» (texto livre).",
+  "ptmAlerta": 150,
+  "turnos": [{ "nome": "Manhã", "de": 7 }, { "nome": "Tarde", "de": 15 }, { "nome": "Noite", "de": 23 }],
+  "inicioDia24h": 7,
+  "maquinas": [
+    { "id": "fresenius-5008", "nome": "Fresenius 5008", "kits": [] },
+    { "id": "aquarius", "nome": "Aquarius+", "kits": [] },
+    { "id": "prismaflex", "nome": "PrismaFlex", "kits": ["M60", "M100", "M150", "ST60", "ST100", "ST150", "oXiris"] }
+  ]
+}

@@ -12,6 +12,7 @@ const SVC = {
 const CLIN = ['enfermagem', 'medico', 'direcao', 'chefe_servico'], FARM = ['farmaceutico', 'direcao', 'enfermagem', 'medico', 'chefe_servico'], REL = ['direcao', 'chefe_servico'];
 const FINP = { 'fin.view': ['faturacao', 'farmaceutico', 'direcao'], 'fin.settle': ['faturacao', 'direcao'], 'fin.reverse': ['faturacao', 'direcao'], 'fin.prices': ['faturacao', 'direcao'] };
 const CPW = { 'pac.w': CP.pacW, 'act.w': CP.actW, 'dev.w': CP.devW, 'stock.w': CP.stockW, 'adm.w': CP.admW, 'type.w': CP.typeW, 'import': ['direcao'] };
+const CRRT_R = ['medico', 'enfermagem', 'chefe_servico', 'direcao'], CRRT_W = ['medico', 'enfermagem'];
 const PERM_GAS_READ = ['laboratorio', 'enfermagem', 'direcao', 'medico'];
 function ser(e) { return { ok: false, error: e && e.message || String(e), code: e && e.code || 'ERROR' }; }
 function createRouter(S, opts) {
@@ -29,7 +30,7 @@ function createRouter(S, opts) {
   // ---- avaliação clínica (contrato do painel)
   const ctx = () => ({ gasRecords: id => { const d = S.clin.v5Doc(id); return d ? GI.fromV5Doc(d) : []; },
     v5EmFalta: id => { const d = S.clin.v5Doc(id), cl = d && S.v5._clinical(); if (!cl) return []; try { const b = cl.scores(d, 'entrada'); return (b.resultados.apache2 && b.resultados.apache2.emFalta) || []; } catch (e) { return []; } },
-    info: id => { const i = S.clin.avalInfo(id); return i ? { id, nome: i.name, cama: i.bed, idade: i.age, servico: i.service, alta: i.status === 'alta' } : null; } });
+    info: id => { const i = S.clin.avalInfo(id); return i ? { id, nome: i.name, cama: i.bed, idade: i.age, idadeTxt: i.ageLabel, servico: i.service, alta: i.status === 'alta' } : null; } });
   sync['aval:estado'] = (k, u) => { need(k, u); return { v5: S.v5.status(), asOf: new Date().toISOString(), driver: S.driver }; };
   sync['aval:meta'] = (k, u) => S.aval.formMeta(need(k, u));
   sync['aval:patients'] = (k, u) => { need(k, u); if (AV_VIEW.indexOf(u.role) < 0) return []; return S.clin.listPatients(u, { status: 'internado' }).map(p => ({ id: p.id, nome: p.name, cama: p.bed })); };
@@ -47,7 +48,7 @@ function createRouter(S, opts) {
 
   // ---- permissões (para a interface esconder o que o perfil não pode fazer; o servidor aplica sempre as suas)
   const GP = require('../modules/gasometro/service').PERMS;
-  sync['sys:perms'] = (k, u) => { need(k, u); const o = {}; Object.keys(GP).forEach(p => { o[p] = GP[p].indexOf(u.role) >= 0; }); Object.keys(FINP).forEach(p => { o[p] = FINP[p].indexOf(u.role) >= 0; }); o['pac.ver'] = true; o['clin.ver'] = CLIN.indexOf(u.role) >= 0; o['farm.ver'] = FARM.indexOf(u.role) >= 0; o['rel.ver'] = REL.indexOf(u.role) >= 0; o['sys.admin'] = u.role === 'direcao'; Object.keys(CPW).forEach(p => { o[p] = CPW[p].indexOf(u.role) >= 0; }); return o; };
+  sync['sys:perms'] = (k, u) => { need(k, u); const o = {}; Object.keys(GP).forEach(p => { o[p] = GP[p].indexOf(u.role) >= 0; }); Object.keys(FINP).forEach(p => { o[p] = FINP[p].indexOf(u.role) >= 0; }); o['pac.ver'] = true; o['clin.ver'] = CLIN.indexOf(u.role) >= 0; o['farm.ver'] = FARM.indexOf(u.role) >= 0; o['rel.ver'] = REL.indexOf(u.role) >= 0; o['sys.admin'] = u.role === 'direcao'; Object.keys(CPW).forEach(p => { o[p] = CPW[p].indexOf(u.role) >= 0; }); o['crrt.ver'] = CRRT_R.indexOf(u.role) >= 0; o['crrt.w'] = CRRT_W.indexOf(u.role) >= 0; return o; };
   const allow = (u, list, msg) => { if (list.indexOf(u.role) < 0) { const e = new Error(msg || 'Sem permissão para esta área'); e.code = 'FORBIDDEN'; throw e; } return u; };
   // ---- configuração e importação do v5 (o v5 NUNCA é alterado)
   const v5cfg = () => { const c = S.v5.cfg || {}; return { ligado: !!c.dbFile, dbFile: c.dbFile || '', dir: c.dir || '', cfgFile: S.cfgFile || null, existe: !!(c.dbFile && fs.existsSync(c.dbFile)) }; };
@@ -72,6 +73,14 @@ function createRouter(S, opts) {
   sync['pac:admit'] = W((u, a) => S.clin.admit(u, a)); sync['pac:transfer'] = W((u, a) => S.clin.transfer(u, String(a.id), a)); sync['pac:discharge'] = W((u, a) => S.clin.discharge(u, String(a.id), a));
   sync['at:list'] = (k, u, a) => ({ rows: S.clin.listActs(need(k, u), a || {}) }); sync['at:types'] = (k, u) => { need(k, u); return S.clin.actTypes(); };
   sync['at:register'] = W((u, a) => S.clin.registerAct(u, a)); sync['at:void'] = W((u, a) => S.clin.voidAct(u, String(a.id), a.reason)); sync['at:addType'] = W((u, a) => S.clin.addActType(u, a));
+  sync['nota:list'] = (k, u, a) => ({ rows: S.clin.listNotes(need(k, u), a || {}) }); sync['nota:formats'] = (k, u) => { need(k, u); return S.clin.noteFormats(); }; sync['nota:suggest'] = (k, u, a) => ({ texto: S.clin.noteSuggest(need(k, u), String(a.id)) });
+  sync['nota:add'] = W((u, a) => S.clin.addNote(u, a)); sync['nota:void'] = W((u, a) => S.clin.voidNote(u, String(a.id), a.reason));
+  // WP: o PIN é verificado FORA da transacção, para que as tentativas falhadas fiquem auditadas mesmo quando a gravação é recusada
+  const WP = (roles, fn) => (k, u, a) => { const me = need(k, u); a = a || {}; S.crrt._need(me, roles, 'gravar em UCI > CRRT'); S.crrt.verifyPin(me, a.pin); return tx(S.db, () => fn(me, a)); };
+  // UCI > CRRT (v0.5.0): módulo próprio; o PIN do utilizador vai em cada gravação
+  sync['crrt:config'] = (k, u) => { need(k, u); return S.crrt.config(); }; sync['crrt:sessions'] = (k, u, a) => ({ rows: S.crrt.listSessions(need(k, u), a || {}) }); sync['crrt:session'] = (k, u, a) => S.crrt.session(need(k, u), String(a.id));
+  sync['crrt:create'] = WP(CRRT_W, (u, a) => S.crrt.createSession(u, a)); sync['crrt:close'] = WP(CRRT_W, (u, a) => S.crrt.closeSession(u, String(a.id), a)); sync['crrt:evol'] = WP(CRRT_W, (u, a) => S.crrt.addEvol(u, a)); sync['crrt:voidSession'] = WP(CRRT_R, (u, a) => S.crrt.voidSession(u, String(a.id), a.reason, a.pin)); sync['crrt:voidEvol'] = WP(CRRT_R, (u, a) => S.crrt.voidEvol(u, String(a.id), a.reason, a.pin));
+  sync['crrt:balAdd'] = WP(CRRT_W, (u, a) => S.crrt.addBalance(u, a)); sync['crrt:balList'] = (k, u, a) => ({ rows: S.crrt.listBalance(need(k, u), a || {}) }); sync['crrt:balance'] = (k, u, a) => S.crrt.balance(need(k, u), a || {}); sync['crrt:balVoid'] = WP(CRRT_R, (u, a) => S.crrt.voidBalance(u, String(a.id), a.reason, a.pin)); sync['crrt:audit'] = (k, u) => ({ rows: S.crrt.auditLog(need(k, u), 300) });
   sync['int:resumo'] = (k, u) => S.clin.internamento(need(k, u)); sync['dev:add'] = W((u, a) => S.clin.addDevice(u, a)); sync['dev:remove'] = W((u, a) => S.clin.removeDevice(u, String(a.id), a));
   sync['farm:resumo'] = (k, u) => S.clin.farmacia(need(k, u)); sync['farm:addMed'] = W((u, a) => S.clin.addMed(u, a)); sync['farm:move'] = W((u, a) => S.clin.stockMove(u, a));
   sync['farm:administer'] = W((u, a) => S.clin.administer(u, a)); sync['farm:voidAdmin'] = W((u, a) => S.clin.voidAdmin(u, String(a.id), a.reason));

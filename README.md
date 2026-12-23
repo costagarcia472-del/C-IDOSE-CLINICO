@@ -37,3 +37,10 @@ Ficheiro `ceidose.config.json` na pasta de dados da aplicação (`%APPDATA%\CEID
 - Sincronização com servidor central: não implementada.
 - Nenhum score calcula em produção até a Direcção registar a validação clínica assinada (ver `docs/`).
 - O CÉIDOSE apoia a decisão clínica; não diagnostica nem prescreve.
+
+## Novidades da versão 0.4.0 (fase 14)
+- Notas clínicas **SOAP** e **DARP** na ficha do doente (imutáveis, anulação com motivo, auditoria). Ver `docs/15-paginas-da-aplicacao.md`.
+- Idade do doente corrigida e robusta (anos/meses/dias, «—» se desconhecida, editável).
+
+## Novidades da versão 0.5.0 (fase 14 UCI)
+- **UCI › CRRT**: sessões (Fresenius 5008, Aquarius+, PrismaFlex), evolução hora a hora com alerta PTM > 150, balanço hídrico por turno e 24 h, tudo imutável, com PIN e auditoria. Ver `docs/16-uci-crrt.md`.
