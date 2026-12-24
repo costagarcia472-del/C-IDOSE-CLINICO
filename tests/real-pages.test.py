@@ -23,7 +23,7 @@ try:
     def go(k): pg.click('#menu .mi[data-k=%s]'%k); pg.wait_for_timeout(500); seen.append(pg.inner_text('#main'))
     def main(): return pg.inner_text('#main')
     pg.fill('#bn','Dir. Teste'); pg.fill('#bp','482916'); pg.click('#bb'); pg.wait_for_timeout(1000)
-    t('Direcção vê as 12 áreas (11 + UCI › CRRT)', pg.locator('#menu .mi').count()==12)
+    t('Direcção vê as 13 áreas (11 + CRRT + Microbiota)', pg.locator('#menu .mi:not(.v6c)').count()==13)
     go('sistema'); t('sem configuração: mostra «v5 não configurado» e importar está desligado', 'v5 não configurado' in main() and pg.locator('#v5im').is_disabled())
     pg.click('#v5p1'); pg.wait_for_timeout(500); t('botão Escolher preenche o caminho', pg.input_value('#v5db')==dbf)
     pg.fill('#v5db','/nao/existe.sqlite'); pg.click('#v5ts'); pg.wait_for_timeout(600); t('Testar ligação: ficheiro inexistente dá erro claro', 'não encontrado' in main().lower())

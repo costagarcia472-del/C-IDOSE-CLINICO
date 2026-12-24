@@ -1,0 +1,31 @@
+{
+  "_nota": "Catálogo editável pelo responsável do laboratório. As regras de alerta são critérios de triagem (suspeita) e têm de ser validadas e assinadas pelo responsável do laboratório antes de uso clínico. A interpretação S/I/R é sempre registada pelo laboratório; o sistema não a calcula.",
+  "amostras": ["urina", "sangue", "fezes", "secreção", "pus", "escarro", "líquor"],
+  "meios": ["Sangue", "MacConkey", "CLED", "Chocolate"],
+  "incubacaoHoras": [24, 48, 72],
+  "metodosIdentificacao": ["Coloração de Gram + provas bioquímicas", "API / galeria bioquímica", "VITEK 2", "MALDI-TOF", "PCR", "Aglutinação / látex", "Outro"],
+  "microrganismos": ["Escherichia coli", "Klebsiella pneumoniae", "Klebsiella oxytoca", "Enterobacter cloacae", "Proteus mirabilis", "Citrobacter freundii", "Serratia marcescens", "Salmonella spp.", "Shigella spp.", "Pseudomonas aeruginosa", "Acinetobacter baumannii", "Staphylococcus aureus", "Staphylococcus epidermidis", "Enterococcus faecalis", "Enterococcus faecium", "Streptococcus pneumoniae", "Streptococcus pyogenes", "Candida albicans"],
+  "enterobacterales": ["escherichia", "klebsiella", "enterobacter", "proteus", "citrobacter", "serratia", "morganella", "salmonella", "shigella", "providencia", "raoultella", "cronobacter", "hafnia"],
+  "marcadores": ["ESBL", "KPC", "MRSA"],
+  "antibioticos": [
+    { "nome": "Penicilina", "classe": "Penicilinas" }, { "nome": "Ampicilina", "classe": "Penicilinas" }, { "nome": "Oxacilina", "classe": "Penicilinas anti-estafilocócicas" },
+    { "nome": "Amoxicilina/Ác. clavulânico", "classe": "Penicilinas + inibidor de β-lactamase" }, { "nome": "Piperacilina/Tazobactam", "classe": "Penicilinas + inibidor de β-lactamase" }, { "nome": "Ampicilina/Sulbactam", "classe": "Penicilinas + inibidor de β-lactamase" },
+    { "nome": "Cefazolina", "classe": "Cefalosporinas 1ª/2ª geração" }, { "nome": "Cefuroxima", "classe": "Cefalosporinas 1ª/2ª geração" }, { "nome": "Cefoxitina", "classe": "Cefamicinas" },
+    { "nome": "Ceftriaxona", "classe": "Cefalosporinas 3ª/4ª geração" }, { "nome": "Cefotaxima", "classe": "Cefalosporinas 3ª/4ª geração" }, { "nome": "Ceftazidima", "classe": "Cefalosporinas 3ª/4ª geração" }, { "nome": "Cefepima", "classe": "Cefalosporinas 3ª/4ª geração" },
+    { "nome": "Meropenem", "classe": "Carbapenemos" }, { "nome": "Imipenem", "classe": "Carbapenemos" }, { "nome": "Ertapenem", "classe": "Carbapenemos" }, { "nome": "Aztreonam", "classe": "Monobactâmicos" },
+    { "nome": "Gentamicina", "classe": "Aminoglicosídeos" }, { "nome": "Amicacina", "classe": "Aminoglicosídeos" }, { "nome": "Tobramicina", "classe": "Aminoglicosídeos" },
+    { "nome": "Ciprofloxacina", "classe": "Fluoroquinolonas" }, { "nome": "Levofloxacina", "classe": "Fluoroquinolonas" },
+    { "nome": "Vancomicina", "classe": "Glicopeptídeos" }, { "nome": "Teicoplanina", "classe": "Glicopeptídeos" },
+    { "nome": "Eritromicina", "classe": "Macrólidos" }, { "nome": "Clindamicina", "classe": "Lincosamidas" },
+    { "nome": "Tetraciclina", "classe": "Tetraciclinas" }, { "nome": "Doxiciclina", "classe": "Tetraciclinas" }, { "nome": "Tigeciclina", "classe": "Glicilciclinas" },
+    { "nome": "Cotrimoxazol", "classe": "Inibidores da via do folato" }, { "nome": "Colistina", "classe": "Polimixinas" }, { "nome": "Linezolid", "classe": "Oxazolidinonas" },
+    { "nome": "Fosfomicina", "classe": "Fosfonatos" }, { "nome": "Nitrofurantoína", "classe": "Nitrofuranos" }, { "nome": "Cloranfenicol", "classe": "Fenicóis" }, { "nome": "Rifampicina", "classe": "Rifamicinas" }
+  ],
+  "regras": {
+    "mrsa": { "organismo": "staphylococcus aureus", "antibioticos": ["Oxacilina", "Cefoxitina"] },
+    "esbl": { "antibioticos": ["Ceftriaxona", "Cefotaxima", "Ceftazidima"] },
+    "kpc": { "antibioticos": ["Meropenem", "Imipenem", "Ertapenem"] },
+    "mdr": { "minClasses": 3, "naoSensivel": ["I", "R"] },
+    "cluster": { "dias": 7, "minDoentes": 2 }
+  }
+}

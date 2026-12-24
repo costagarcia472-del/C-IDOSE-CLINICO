@@ -44,3 +44,6 @@ Ficheiro `ceidose.config.json` na pasta de dados da aplicação (`%APPDATA%\CEID
 
 ## Novidades da versão 0.5.0 (fase 14 UCI)
 - **UCI › CRRT**: sessões (Fresenius 5008, Aquarius+, PrismaFlex), evolução hora a hora com alerta PTM > 150, balanço hídrico por turno e 24 h, tudo imutável, com PIN e auditoria. Ver `docs/16-uci-crrt.md`.
+
+## Novidades da versão 0.6.0
+- **Controlo da Microbiota** (Kanban, antibiograma S/I/R + CIM, alertas MRSA/ESBL/KPC/multirresistente/mesma bactéria, validação, laudo PDF), menu agrupado com Favoritos/Recentes, pesquisa global, atalhos, ícones SVG e **modo noturno por utilizador**. Ver `docs/17-microbiota-e-interface.md`.

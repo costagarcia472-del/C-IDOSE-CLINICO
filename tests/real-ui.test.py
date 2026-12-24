@@ -18,7 +18,7 @@ try:
         t('sequência de 10 algarismos também recusada com mensagem visível', 'simples' in pg.inner_text('#lerr'))
         pg.fill('#bp','482916'); pg.click('#bb'); pg.wait_for_timeout(800)
         t('entra na aplicação', pg.is_visible('#app') and not pg.is_visible('#login'))
-        t('menu da Direcção com as 12 áreas (11 + UCI › CRRT)', pg.locator('#menu .mi').count()==12)
+        t('menu da Direcção com as 13 áreas (11 + CRRT + Microbiota)', pg.locator('#menu .mi:not(.v6c)').count()==13)
         t('sem texto de demonstração', 'demonstração' not in pg.inner_text('body').lower() and 'fictíci' not in pg.inner_text('body').lower())
         pg.click('#mb'); pg.wait_for_timeout(300); pg.locator('#menu .mi[data-k=pacientes]').click(); pg.wait_for_timeout(500); pg.click('#pn'); pg.wait_for_timeout(300)
         pg.fill('#f_nm','Teste Idade'); pg.fill('#f_ni','47'); pg.fill('#f_ns','UCI'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(600)

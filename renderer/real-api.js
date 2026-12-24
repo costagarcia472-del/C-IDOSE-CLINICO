@@ -49,6 +49,10 @@ const RealApi = (() => {
     individual: o => svc('perf:individual', o), compare: o => svc('perf:compare', o), audit: () => svc('perf:audit', 200).map(r => Object.assign({ viewer: r.viewer_id }, r)), logExport: (subject, fmt) => call('perf:logExport', { subject, fmt }) };
   // ---- CÉIDOSE como sistema principal (leitura e gravação; o servidor aplica permissões e auditoria)
   const W = (ch, a) => { const r = call(ch, a); forget(); return r; };
+  // Microbiota (v0.6.0)
+  const micro = { config: () => call('micro:config'), doentes: () => call('micro:patients').rows, quadro: () => call('micro:board'), lista: f => call('micro:list', f || {}).rows, get: id => call('micro:get', { id }), historico: patientId => call('micro:history', { patientId }).rows,
+    registar: d => W('micro:register', d), semear: d => W('micro:seed', d), prolongar: (id, hours) => W('micro:extend', { id, hours }), ident: d => W('micro:ident', d), anularIdent: (id, reason) => W('micro:identVoid', { id, reason }), antibiograma: (identId, rows) => W('micro:abg', { identId, rows }),
+    enviar: id => W('micro:submit', { id }), devolver: (id, reason) => W('micro:reopen', { id, reason }), validar: id => W('micro:validate', { id }), anular: (id, reason) => W('micro:void', { id, reason }), alertas: f => call('micro:alerts', f || {}).rows, reconhecer: (id, note) => W('micro:ack', { id, note }), laudo: id => call('micro:laudo', { id }) };
   // UCI > CRRT (v0.5.0)
   const crrt = { config: () => call('crrt:config'), sessoes: f => call('crrt:sessions', f || {}).rows, sessao: id => call('crrt:session', { id }), criar: d => W('crrt:create', d), terminar: d => W('crrt:close', d), evol: d => W('crrt:evol', d), anularSessao: d => W('crrt:voidSession', d), anularEvol: d => W('crrt:voidEvol', d),
     balAdd: d => W('crrt:balAdd', d), balLista: f => call('crrt:balList', f).rows, balanco: f => call('crrt:balance', f), balAnular: d => W('crrt:balVoid', d) };
@@ -59,7 +63,7 @@ const RealApi = (() => {
     farmacia: () => call('farm:resumo'), addMed: d => W('farm:addMed', d), mover: d => W('farm:move', d), administrar: d => W('farm:administer', d), anularAdm: (id, reason) => W('farm:voidAdmin', { id, reason }),
     relatorio: f => call('rel:resumo', f || {}), auditoria: () => call('clin:audit') };
   const on = (ev, fn) => { (subs[ev] = subs[ev] || []).push(fn); }; const emit = (ev, a) => (subs[ev] || []).forEach(f => { try { f(a); } catch (e) { } });
-  return { real: true, aval, gas, fin, perf, cl, crrt, can, on, emit, get PAT() { return patList(); }, get RANGES() { return rng(); }, get SAMPLE_KEYS() { return Object.keys(rng()); },
+  return { real: true, aval, gas, fin, perf, cl, crrt, micro, can, on, emit, get PAT() { return patList(); }, get RANGES() { return rng(); }, get SAMPLE_KEYS() { return Object.keys(rng()); },
     dashboard: () => { const d = call('dash:resumo'); d.nota = 'Dados do CÉIDOSE (últimos 7 dias) e do gasómetro'; return d; },
     users: () => call('auth:users'), login(id, pin) { me = call('auth:login', { id, pin }); forget(); try { perms = call('sys:perms'); } catch (e) { perms = {}; } return me; }, bootstrap(name, pin) { me = call('auth:bootstrap', { name, pin }); forget(); try { perms = call('sys:perms'); } catch (e) { perms = {}; } return me; },
     logout() { try { call('auth:logout'); } catch (e) { } me = null; perms = {}; forget(); }, user: () => me, call, acall, forget, estado: () => call('aval:estado'), scores: () => call('aval:scores'), importarV5() { const r = call('aval:importarV5'); forget(); return r; }, validar: v => call('aval:validar', v),
