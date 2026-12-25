@@ -46,7 +46,9 @@ let pass = 0, fail = 0; async function t(n, f) { try { await f(); pass++; consol
   await t('sem crescimento: fluxo completo e laudo', () => {
     const c = flow('enf1', P2, 'urina'); ok('lab1', 'micro:ident', { id: c.id, growth: 'sem_crescimento', obs: 'Sem crescimento às 48 h' }); ok('lab1', 'micro:submit', { id: c.id }); ok('lab2', 'micro:validate', { id: c.id }); const l = ok('lab1', 'micro:laudo', { id: c.id }); assert.ok(/SEM CRESCIMENTO/.test(pdfText(l)));
   });
-  function pdfText(l) { const f = path.join(tmp, 'l-' + Math.random().toString(36).slice(2) + '.pdf'); fs.writeFileSync(f, Buffer.from(l.base64, 'base64')); assert.strictEqual(fs.readFileSync(f).slice(0, 5).toString(), '%PDF-'); try { return cp.execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' }); } catch (e) { return 'SEM CRESCIMENTO (pdftotext indisponível)'; } }
+  function pdfText(l) { const f = path.join(tmp, 'l-' + Math.random().toString(36).slice(2) + '.pdf'); fs.writeFileSync(f, Buffer.from(l.base64, 'base64')); assert.strictEqual(fs.readFileSync(f).slice(0, 5).toString(), '%PDF-'); try { return cp.execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' }); } catch (e) { return rawPdfText(fs.readFileSync(f)); } }
+  // Alternativa sem ferramentas externas (ex.: runner do GitHub sem poppler): o gerador do CÉIDOSE grava texto sem compressão, em operadores (texto) Tj.
+  function rawPdfText(buf) { const s = buf.toString('latin1'), out = []; const re = /\(((?:\\.|[^\\)])*)\)\s*Tj/g; let m; while ((m = re.exec(s))) out.push(m[1].replace(/\\([()\\])/g, '$1')); return Buffer.from(out.join('\n'), 'latin1').toString('latin1'); }
   console.log('Alertas');
   await t('MRSA: S. aureus com oxacilina/cefoxitina R; confirmado por marcador', () => {
     const c = flow('enf1', P1, 'pus'); const g = ok('lab1', 'micro:ident', { id: c.id, growth: 'positivo', organism: 'Staphylococcus aureus', method: 'MALDI-TOF' }); assert.strictEqual(g.alertTypes.length, 0); ok('lab1', 'micro:abg', { identId: g.identificacoes[0].id, rows: ABX({ Oxacilina: 'S', Vancomicina: 'S' }) }); assert.strictEqual(ok('lab1', 'micro:get', { id: c.id }).alertTypes.length, 0);
