@@ -42,4 +42,4 @@ function laudoPdf(L) {
   d.line('Validado por: ' + (L.validatedBy || '-') + '   em ' + fd(L.validatedAt), 10, true); d.line('Documento gerado pelo CÉIDOSE. Não substitui a avaliação clínica.', 8);
   return d.build();
 }
-module.exports = { laudoPdf };
+module.exports = { laudoPdf, Doc };

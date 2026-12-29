@@ -47,3 +47,13 @@ Ficheiro `ceidose.config.json` na pasta de dados da aplicação (`%APPDATA%\CEID
 
 ## Novidades da versão 0.6.0
 - **Controlo da Microbiota** (Kanban, antibiograma S/I/R + CIM, alertas MRSA/ESBL/KPC/multirresistente/mesma bactéria, validação, laudo PDF), menu agrupado com Favoritos/Recentes, pesquisa global, atalhos, ícones SVG e **modo noturno por utilizador**. Ver `docs/17-microbiota-e-interface.md`.
+
+## Novidades da versão 0.7.0
+- **Terapêutica**: calculadora farmacológica (ml/h, bólus, preparação, zonas de segurança, limites pediátricos), elaboração de prescrição estruturada com avisos pela condição do doente, assinatura com PIN, folha PDF e anulação com motivo. Ver `docs/18-terapeutica.md`.
+- Catálogo em `config/farmacos.json`: todos os fármacos, doses e regras estão **por validar** até a chefia clínica/Farmácia os assinar. O sistema calcula e avisa; não prescreve nem decide.
+
+## Novidades da versão 0.9.0
+Prescrição dialítica guiada (módulo «Prescr. diálise»): peso do processo, exames da gasometria validada e do novo registo de análises, bloqueio com lista do que falta, avisos (fracção de filtração, coagulação, citrato, UF vs hemodinâmica), dose prescrita e dose realmente entregue com as paragens da sessão, proposta com aprovação do médico por PIN e instantâneo versionado para auditoria. Ver docs/20-prescricao-dialitica-guiada.md. Só ficheiros e tabelas novos.
+
+## Novidades da versão 0.8.0
+- **Calculadora dialítica** (HD/HDF no Fresenius 5008; CRRT no PrismaFlex e Aquarius+): UF, HDF, Kt/V, dose em ml/kg/h, filtração, dose corrigida, consumo de sacos, com fórmula e fonte em cada etapa. Ver `docs/19-calculadora-dialitica.md`. Limites de máquina só onde confirmados; o resto por preencher em `config/dialise.json`.

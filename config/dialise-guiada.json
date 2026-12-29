@@ -1,0 +1,43 @@
+{
+  "_nota": "Prescrição dialítica guiada. Todos os números abaixo são parâmetros de configuração POR VALIDAR clinicamente (estado «por_validar») e podem ser ajustados ao protocolo da unidade. O sistema nunca assume um valor normal quando um dado falta: bloqueia e diz o que falta.",
+  "versaoMotor": "DG-1.0",
+  "janelas": {
+    "_nota": "Idade máxima (horas) dos dados puxados do sistema. Acima disto o dado conta como em falta.",
+    "estado": "por_validar",
+    "labHoras": 24, "gasHoras": 12, "hemodinamicaHoras": 4, "vasopressorHoras": 24, "pareamentoCaHoras": 4, "propostaValidadeHoras": 4
+  },
+  "essenciais": {
+    "_nota": "Dados sem os quais a proposta fica BLOQUEADA. 'peso' vem do processo do doente; os restantes da gasometria validada ou do registo de análises.",
+    "estado": "por_validar",
+    "continua": ["peso", "hct", "ureia", "creatinina", "k", "na", "hco3", "ca_ionizado", "fosfato", "lactato"],
+    "continuaCitrato": ["ca_total"],
+    "intermitente": ["peso", "pesoSeco", "ureia", "creatinina", "k", "na", "hco3"],
+    "intermitenteHdf": ["hct"],
+    "comUltrafiltracao": ["hemodinamica"]
+  },
+  "referencias": {
+    "ufLiquidaMlKgH": { "valor": 1.75, "intermedio": 1.01, "estado": "por_validar", "fonte": "Murugan 2019 (Crit Care Med), análise conjunta RENAL/ATN: UF líquida acima de ~1,75 ml/kg/h associada a maior mortalidade; 1,01–1,75 intermédia. Referência, não limite" },
+    "papMinMmHg": { "valor": 65, "estado": "por_validar", "fonte": "Surviving Sepsis Campaign 2021: alvo de pressão arterial média de 65 mmHg. Aqui usado só como sinal de instabilidade registada" },
+    "razaoCaTotalIonizado": { "valor": 2.5, "estado": "por_validar", "fonte": "Prática corrente em CRRT com citrato: razão cálcio total/ionizado acima de ~2,5 sugere acumulação de citrato; confirmar com o protocolo da unidade" },
+    "subidaCaTotalMmolL": { "valor": 0.1, "estado": "por_validar", "fonte": "Limiar de «a subir» entre as duas últimas medições (configurável); sem valor publicado único" },
+    "subidaRazaoCa": { "valor": 0.1, "estado": "por_validar", "fonte": "Limiar de «razão a subir» entre as duas últimas medições (configurável); sem valor publicado único" },
+    "coagulacao": {
+      "estado": "por_validar", "fonte": "Factores de risco de coagulação do filtro descritos na literatura de CRRT (fracção de filtração alta, Qb baixo, hematócrito alto, sem anticoagulação, paragens repetidas); limiares configuráveis, a validar pela chefia clínica",
+      "hctAltoPct": 40, "qbBaixoMlMin": 150, "paragensMax24h": 3
+    },
+    "citratoDoseMmolL": { "min": 2.5, "max": 4.0, "estado": "por_validar", "fonte": "Intervalo habitual de dose de citrato (mmol/L de sangue) em CVVHDF regional; confirmar com o protocolo da unidade" }
+  },
+  "analitos": {
+    "_nota": "Unidade canónica de cada analito e conversões aceites no registo de análises. Os intervalos são de PLAUSIBILIDADE (apanhar erros de introdução), não critérios clínicos.",
+    "ureia": { "rotulo": "Ureia", "unidade": "mg/dl", "min": 1, "max": 1000, "conv": { "mmol/L": 6.006 } },
+    "creatinina": { "rotulo": "Creatinina", "unidade": "mg/dl", "min": 0.1, "max": 40, "conv": { "umol/L": 0.011312 } },
+    "fosfato": { "rotulo": "Fosfato", "unidade": "mmol/L", "min": 0.1, "max": 10, "conv": { "mg/dl": 0.3229 } },
+    "ca_total": { "rotulo": "Cálcio total", "unidade": "mmol/L", "min": 0.5, "max": 6, "conv": { "mg/dl": 0.2495 } },
+    "ca_ionizado": { "rotulo": "Cálcio ionizado", "unidade": "mmol/L", "min": 0.2, "max": 3, "conv": { "mg/dl": 0.2495 } },
+    "k": { "rotulo": "Potássio (K+)", "unidade": "mmol/L", "min": 1, "max": 10, "conv": {} },
+    "na": { "rotulo": "Sódio (Na+)", "unidade": "mmol/L", "min": 90, "max": 180, "conv": {} },
+    "hco3": { "rotulo": "Bicarbonato", "unidade": "mmol/L", "min": 2, "max": 60, "conv": {} },
+    "lactato": { "rotulo": "Lactato", "unidade": "mmol/L", "min": 0.1, "max": 40, "conv": { "mg/dl": 0.111 } }
+  },
+  "gasometria": { "ca_ionizado": "Ca", "k": "K", "na": "Na", "hco3": "HCO3", "lactato": "Lac", "hct": "Hct" }
+}

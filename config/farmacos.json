@@ -1,0 +1,990 @@
+{
+ "_nota": "Catálogo da calculadora e da terapêutica. Origem: CEIDOSE_v3-3.html (módulo «Calculadora Farmacológica»). TODOS os fármacos, doses e limites estão «por_validar»: a chefia clínica/Farmácia deve rever e mudar estado para «validado» (com nome e data) antes de uso clínico. O sistema só faz aritmética e mostra avisos; não prescreve nem decide.",
+ "idadePediatricaAnos": 16,
+ "classes": [
+  {
+   "id": "vaso",
+   "nome": "Vasopressores e inotrópicos"
+  },
+  {
+   "id": "antihta",
+   "nome": "Anti-hipertensivos e vasodilatadores"
+  },
+  {
+   "id": "seda",
+   "nome": "Sedação e analgesia"
+  },
+  {
+   "id": "prop",
+   "nome": "Propofol"
+  },
+  {
+   "id": "neuro",
+   "nome": "Neurologia e outros"
+  },
+  {
+   "id": "abx",
+   "nome": "Antibióticos"
+  },
+  {
+   "id": "gastro",
+   "nome": "Gastroprotecção"
+  }
+ ],
+ "vias": [
+  "IV",
+  "IV perfusão",
+  "IM",
+  "SC",
+  "PO",
+  "SL",
+  "Inalatória",
+  "Tópica",
+  "Outra"
+ ],
+ "condicoes": [
+  {
+   "id": "asma_dpoc",
+   "nome": "Asma / DPOC"
+  },
+  {
+   "id": "bloqueio_av",
+   "nome": "Bloqueio auriculoventricular"
+  },
+  {
+   "id": "insuf_renal",
+   "nome": "Insuficiência renal"
+  },
+  {
+   "id": "insuf_hepatica",
+   "nome": "Insuficiência hepática"
+  },
+  {
+   "id": "epilepsia",
+   "nome": "Epilepsia"
+  },
+  {
+   "id": "gravidez",
+   "nome": "Gravidez"
+  },
+  {
+   "id": "alergia",
+   "nome": "Alergia / intolerância a fármaco (indicar qual)",
+   "exigeNota": true
+  },
+  {
+   "id": "nenhuma",
+   "nome": "Sem condições relevantes (confirmado pelo profissional)",
+   "exclusiva": true
+  }
+ ],
+ "regras": [
+  {
+   "id": "propofol-menor16",
+   "estado": "por_validar",
+   "acao": "bloquear",
+   "gravidade": "erro",
+   "medicamentos": [
+    "propofol"
+   ],
+   "idadeMenorQue": 16,
+   "mensagem": "Propofol contraindicado abaixo dos 16 anos",
+   "detalhe": "Risco de síndrome de infusão de propofol (PRIS) fatal.",
+   "fonte": "FDA (2001/2024), EMA, MHRA"
+  },
+  {
+   "id": "aspirina-menor16",
+   "estado": "por_validar",
+   "acao": "justificar",
+   "gravidade": "erro",
+   "medicamentos": [
+    "aspirina",
+    "aas",
+    "acetilsalicilico"
+   ],
+   "idadeMenorQue": 16,
+   "mensagem": "Aspirina abaixo dos 16 anos: risco de síndrome de Reye",
+   "detalhe": "Considerar alternativa (por exemplo paracetamol ou ibuprofeno), a decidir pelo médico.",
+   "fonte": "Código antigo CEIDOSE v3.3"
+  },
+  {
+   "id": "betabloq-asma",
+   "estado": "por_validar",
+   "acao": "justificar",
+   "gravidade": "erro",
+   "medicamentos": [
+    "labetalol",
+    "propranolol",
+    "atenolol",
+    "bisoprolol",
+    "metoprolol",
+    "carvedilol",
+    "esmolol"
+   ],
+   "condicao": "asma_dpoc",
+   "mensagem": "Betabloqueante em doente com asma/DPOC",
+   "detalhe": "Pode provocar broncospasmo; considerar alternativa.",
+   "fonte": "Código antigo CEIDOSE v3.3"
+  },
+  {
+   "id": "bav-nodal",
+   "estado": "por_validar",
+   "acao": "justificar",
+   "gravidade": "erro",
+   "medicamentos": [
+    "labetalol",
+    "propranolol",
+    "atenolol",
+    "bisoprolol",
+    "metoprolol",
+    "carvedilol",
+    "esmolol",
+    "verapamilo",
+    "diltiazem"
+   ],
+   "condicao": "bloqueio_av",
+   "mensagem": "Betabloqueante ou bloqueador dos canais de cálcio não-DHP em doente com bloqueio AV",
+   "detalhe": "Monitorizar frequência cardíaca e condução AV.",
+   "fonte": "Código antigo CEIDOSE v3.3"
+  },
+  {
+   "id": "epilepsia-flumazenil",
+   "estado": "por_validar",
+   "acao": "justificar",
+   "gravidade": "erro",
+   "medicamentos": [
+    "flumazenil"
+   ],
+   "condicao": "epilepsia",
+   "mensagem": "Flumazenil em doente com epilepsia",
+   "detalhe": "Pode precipitar convulsões.",
+   "fonte": "BNFc 2024 (aviso do fármaco no catálogo)"
+  },
+  {
+   "id": "ir-reduzir",
+   "estado": "por_validar",
+   "acao": "aviso",
+   "gravidade": "aviso",
+   "medicamentos": [
+    "fentanilo",
+    "midazolam"
+   ],
+   "condicao": "insuf_renal",
+   "mensagem": "Fentanilo/midazolam com insuficiência renal registada: acumulação",
+   "detalhe": "O catálogo indica considerar redução da dose; a decisão é do médico.",
+   "fonte": "SCCM PADIS 2018 (aviso do fármaco no catálogo)"
+  },
+  {
+   "id": "ih-midazolam",
+   "estado": "por_validar",
+   "acao": "aviso",
+   "gravidade": "aviso",
+   "medicamentos": [
+    "midazolam"
+   ],
+   "condicao": "insuf_hepatica",
+   "mensagem": "Midazolam com insuficiência hepática registada: acumulação",
+   "detalhe": "O catálogo indica considerar redução da dose; a decisão é do médico.",
+   "fonte": "SCCM PADIS 2018 (aviso do fármaco no catálogo)"
+  },
+  {
+   "id": "manitol-ir",
+   "estado": "por_validar",
+   "acao": "justificar",
+   "gravidade": "erro",
+   "medicamentos": [
+    "manitol"
+   ],
+   "condicao": "insuf_renal",
+   "mensagem": "Manitol com insuficiência renal registada",
+   "detalhe": "O catálogo indica contraindicação na insuficiência renal oligúrica; confirmar.",
+   "fonte": "Neurocritical Care 2020 (aviso do fármaco no catálogo)"
+  }
+ ],
+ "farmacos": [
+  {
+   "id": "adrenalina",
+   "classe": "vaso",
+   "nome": "ADRENALINA",
+   "apresentacao": "1 mg/ml",
+   "diluente": "NaCl 0,9%",
+   "fonte": "BNFc 2024 · ESPNIC 2022",
+   "estado": "por_validar",
+   "avisos": [
+    "CVC obrigatório — risco de necrose periférica",
+    "Monitorizar FC, TA e ECG contínuos"
+   ],
+   "calculo": "min",
+   "unidadeDose": "mcg/kg/min",
+   "unidadeConcentracao": "mcg/ml",
+   "concentracaoPadrao": 100,
+   "concentracaoMin": 20,
+   "concentracaoMax": 400,
+   "concAmpolaMgMl": 1,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 0.3,
+    "atencaoAte": 0.7
+   },
+   "doses": [
+    {
+     "v": 0.01,
+     "nota": "Início"
+    },
+    {
+     "v": 0.05,
+     "nota": ""
+    },
+    {
+     "v": 0.1,
+     "nota": "Choque séptico"
+    },
+    {
+     "v": 0.2,
+     "nota": ""
+    },
+    {
+     "v": 0.3,
+     "nota": "Dose moderada"
+    },
+    {
+     "v": 0.5,
+     "nota": "Limite habitual"
+    },
+    {
+     "v": 0.7,
+     "nota": "Isquemia periférica"
+    },
+    {
+     "v": 1,
+     "nota": "Dose excepcional"
+    }
+   ]
+  },
+  {
+   "id": "noradrenalina",
+   "classe": "vaso",
+   "nome": "NORADRENALINA",
+   "apresentacao": "2 mg/2 ml (1 mg/ml)",
+   "diluente": "D5%",
+   "fonte": "Surviving Sepsis 2021",
+   "estado": "por_validar",
+   "avisos": [
+    "CVC obrigatório",
+    "Diluir em D5% — NaCl degrada",
+    "PA invasiva recomendada"
+   ],
+   "calculo": "min",
+   "unidadeDose": "mcg/kg/min",
+   "unidadeConcentracao": "mcg/ml",
+   "concentracaoPadrao": 80,
+   "concentracaoMin": 20,
+   "concentracaoMax": 300,
+   "concAmpolaMgMl": 1,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 0.3,
+    "atencaoAte": 0.7
+   },
+   "doses": [
+    {
+     "v": 0.01,
+     "nota": "1ª linha choque séptico"
+    },
+    {
+     "v": 0.05,
+     "nota": "MAP ≥ 65 mmHg"
+    },
+    {
+     "v": 0.1,
+     "nota": ""
+    },
+    {
+     "v": 0.2,
+     "nota": ""
+    },
+    {
+     "v": 0.3,
+     "nota": "Ponderar Vasopressina"
+    },
+    {
+     "v": 0.5,
+     "nota": ""
+    },
+    {
+     "v": 0.7,
+     "nota": ""
+    },
+    {
+     "v": 1,
+     "nota": "Considerar Adrenalina"
+    },
+    {
+     "v": 1.5,
+     "nota": "Dose máxima"
+    }
+   ]
+  },
+  {
+   "id": "dopamina",
+   "classe": "vaso",
+   "nome": "DOPAMINA",
+   "apresentacao": "200 mg/5 ml",
+   "diluente": "D5%",
+   "fonte": "BNFc 2024",
+   "estado": "por_validar",
+   "avisos": [
+    "Preferir Noradrenalina no choque séptico",
+    "Taquiarritmias — ECG"
+   ],
+   "calculo": "min",
+   "unidadeDose": "mcg/kg/min",
+   "unidadeConcentracao": "mg/ml",
+   "concentracaoPadrao": 4,
+   "concentracaoMin": 1,
+   "concentracaoMax": 10,
+   "concAmpolaMgMl": 40,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 10,
+    "atencaoAte": 15
+   },
+   "doses": [
+    {
+     "v": 2,
+     "nota": "Dopaminérgico"
+    },
+    {
+     "v": 5,
+     "nota": "β1 — inotropismo"
+    },
+    {
+     "v": 10,
+     "nota": "β1+α1 — vasopressão"
+    },
+    {
+     "v": 15,
+     "nota": "α1 predomina"
+    },
+    {
+     "v": 20,
+     "nota": "Dose máxima"
+    }
+   ]
+  },
+  {
+   "id": "dobutamina",
+   "classe": "vaso",
+   "nome": "DOBUTAMINA",
+   "apresentacao": "250 mg/5 ml",
+   "diluente": "D5%",
+   "fonte": "ESC HF 2021",
+   "estado": "por_validar",
+   "avisos": [
+    "NÃO usar no choque hipovolémico",
+    "Hipotensão β2 — associar Nora"
+   ],
+   "calculo": "min",
+   "unidadeDose": "mcg/kg/min",
+   "unidadeConcentracao": "mg/ml",
+   "concentracaoPadrao": 5,
+   "concentracaoMin": 1,
+   "concentracaoMax": 12,
+   "concAmpolaMgMl": 50,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 10,
+    "atencaoAte": 15
+   },
+   "doses": [
+    {
+     "v": 2.5,
+     "nota": "IC baixo"
+    },
+    {
+     "v": 5,
+     "nota": "Inotropismo moderado"
+    },
+    {
+     "v": 10,
+     "nota": "Inotropismo significativo"
+    },
+    {
+     "v": 15,
+     "nota": "Dose elevada"
+    },
+    {
+     "v": 20,
+     "nota": "Dose máxima"
+    }
+   ]
+  },
+  {
+   "id": "nitroglicerina",
+   "classe": "antihta",
+   "nome": "NITROGLICERINA",
+   "apresentacao": "25 mg/5 ml",
+   "diluente": "D5%",
+   "fonte": "ESC ACS 2023",
+   "estado": "por_validar",
+   "avisos": [
+    "Tubagem anti-adsorção (não PVC)",
+    "Taquifilaxia em 24-48h",
+    "Contraindicado inibidores PDE5"
+   ],
+   "calculo": "min",
+   "unidadeDose": "mcg/kg/min",
+   "unidadeConcentracao": "mg/ml",
+   "concentracaoPadrao": 0.5,
+   "concentracaoMin": 0.1,
+   "concentracaoMax": 2,
+   "concAmpolaMgMl": 5,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 5,
+    "atencaoAte": 8
+   },
+   "doses": [
+    {
+     "v": 0.5,
+     "nota": "EAP, angor"
+    },
+    {
+     "v": 1,
+     "nota": "SCA"
+    },
+    {
+     "v": 2,
+     "nota": "EAP pré-carga"
+    },
+    {
+     "v": 5,
+     "nota": "EAP grave"
+    },
+    {
+     "v": 10,
+     "nota": "Dose máxima"
+    }
+   ]
+  },
+  {
+   "id": "labetalol",
+   "classe": "antihta",
+   "nome": "LABETALOL",
+   "apresentacao": "100 mg/20 ml",
+   "diluente": "NaCl 0,9%",
+   "fonte": "ESC HTA 2023",
+   "estado": "por_validar",
+   "avisos": [
+    "Contraindicado: asma, BAV 2º/3º, IC descompensada",
+    "Efeito persiste 3-6h"
+   ],
+   "calculo": "hr",
+   "unidadeDose": "mg/kg/h",
+   "unidadeConcentracao": "mg/ml",
+   "concentracaoPadrao": 2,
+   "concentracaoMin": 0.5,
+   "concentracaoMax": 4,
+   "concAmpolaMgMl": 5,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 1.5,
+    "atencaoAte": 3
+   },
+   "doses": [
+    {
+     "v": 0.5,
+     "nota": "Crise hipertensiva"
+    },
+    {
+     "v": 1,
+     "nota": "HTA refractária"
+    },
+    {
+     "v": 1.5,
+     "nota": ""
+    },
+    {
+     "v": 2,
+     "nota": ""
+    },
+    {
+     "v": 3,
+     "nota": "Dose máxima"
+    }
+   ],
+   "bolus": "Bólus: 20 mg IV lento (2 min) → repetir 40-80 mg q10 min | Máx: 300 mg"
+  },
+  {
+   "id": "fentanilo",
+   "classe": "seda",
+   "nome": "FENTANILO",
+   "apresentacao": "0,1 mg/2 ml (50 mcg/ml)",
+   "diluente": "NaCl 0,9%",
+   "fonte": "SCCM PADIS 2018",
+   "estado": "por_validar",
+   "avisos": [
+    "Acumulação em IR — reduzir 50%",
+    "Apneia e rigidez se bólus rápido"
+   ],
+   "calculo": "hr",
+   "unidadeDose": "mcg/kg/h",
+   "unidadeConcentracao": "mcg/ml",
+   "concentracaoPadrao": 10,
+   "concentracaoMin": 2,
+   "concentracaoMax": 100,
+   "concAmpolaMgMl": 0.05,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 2,
+    "atencaoAte": 4
+   },
+   "doses": [
+    {
+     "v": 0.5,
+     "nota": "Analgesia leve"
+    },
+    {
+     "v": 1,
+     "nota": ""
+    },
+    {
+     "v": 2,
+     "nota": "VM analgesia+sedação"
+    },
+    {
+     "v": 3,
+     "nota": ""
+    },
+    {
+     "v": 4,
+     "nota": "Dose alta"
+    },
+    {
+     "v": 5,
+     "nota": "Dose máxima"
+    }
+   ],
+   "bolus": "Bólus: 0,5–1,0 mcg/kg IV lento | Reversor: Naloxona 0,1–0,4 mg IV",
+   "pediatrico": {
+    "limites": {
+     "seguroAte": 3,
+     "atencaoAte": 5
+    },
+    "doses": [
+     {
+      "v": 0.5,
+      "nota": "Neonatos/lactentes"
+     },
+     {
+      "v": 1,
+      "nota": "Crianças — analgesia"
+     },
+     {
+      "v": 2,
+      "nota": "VM"
+     },
+     {
+      "v": 3,
+      "nota": ""
+     },
+     {
+      "v": 4,
+      "nota": "Dose alta"
+     }
+    ],
+    "nota": null
+   }
+  },
+  {
+   "id": "midazolam",
+   "classe": "seda",
+   "nome": "MIDAZOLAM",
+   "apresentacao": "15 mg/3 ml (5 mg/ml)",
+   "diluente": "NaCl 0,9%",
+   "fonte": "SCCM PADIS 2018",
+   "estado": "por_validar",
+   "avisos": [
+    "Acumulação em IR/IH — reduzir 50%",
+    "SAT diário obrigatório"
+   ],
+   "calculo": "hr",
+   "unidadeDose": "mg/kg/h",
+   "unidadeConcentracao": "mg/ml",
+   "concentracaoPadrao": 1,
+   "concentracaoMin": 0.5,
+   "concentracaoMax": 5,
+   "concAmpolaMgMl": 5,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 0.07,
+    "atencaoAte": 0.1
+   },
+   "doses": [
+    {
+     "v": 0.02,
+     "nota": "RASS -1 a 0"
+    },
+    {
+     "v": 0.03,
+     "nota": "RASS -1 a -2"
+    },
+    {
+     "v": 0.05,
+     "nota": "RASS -2 a -3"
+    },
+    {
+     "v": 0.07,
+     "nota": ""
+    },
+    {
+     "v": 0.1,
+     "nota": "RASS -4"
+    }
+   ],
+   "bolus": "Bólus: 0,01–0,05 mg/kg IV lento | Reversor: Flumazenil 0,2 mg IV",
+   "pediatrico": {
+    "limites": {
+     "seguroAte": 0.1,
+     "atencaoAte": 0.2
+    },
+    "doses": [
+     {
+      "v": 0.01,
+      "nota": "Neonatos"
+     },
+     {
+      "v": 0.04,
+      "nota": "Lactentes"
+     },
+     {
+      "v": 0.06,
+      "nota": "Crianças"
+     },
+     {
+      "v": 0.1,
+      "nota": ""
+     },
+     {
+      "v": 0.15,
+      "nota": "Dose alta"
+     },
+     {
+      "v": 0.2,
+      "nota": "Máximo"
+     }
+    ],
+    "nota": "BNFc 2024: 0,01–0,20 mg/kg/h"
+   }
+  },
+  {
+   "id": "propofol1",
+   "classe": "prop",
+   "nome": "PROPOFOL 1%",
+   "apresentacao": "Frasco 10 mg/ml",
+   "diluente": "N/A",
+   "fonte": "SCCM PADIS 2018",
+   "estado": "por_validar",
+   "avisos": [
+    "CONTRAINDICADO < 16 anos",
+    "Aporte calórico 1,1 kcal/ml",
+    "SAT diário obrigatório"
+   ],
+   "calculo": "hr",
+   "unidadeDose": "mg/kg/h",
+   "unidadeConcentracao": "mg/ml",
+   "concentracaoPadrao": 10,
+   "concentracaoMin": 10,
+   "concentracaoMax": 10,
+   "concAmpolaMgMl": 10,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 3,
+    "atencaoAte": 4
+   },
+   "doses": [
+    {
+     "v": 0.3,
+     "nota": "RASS 0 a -1"
+    },
+    {
+     "v": 1,
+     "nota": "RASS -1 a -2"
+    },
+    {
+     "v": 2,
+     "nota": "RASS -2 a -3"
+    },
+    {
+     "v": 3,
+     "nota": "Ponderar SAT"
+    },
+    {
+     "v": 4,
+     "nota": "LIMITE PRIS"
+    }
+   ],
+   "pris": true,
+   "pediatrico": {
+    "contraindicado": true,
+    "motivo": "FDA BLACK BOX WARNING — CONTRAINDICADO < 16 anos. Risco PRIS fatal.",
+    "fonte": "FDA (2001/2024) · EMA · MHRA"
+   }
+  },
+  {
+   "id": "propofol2",
+   "classe": "prop",
+   "nome": "PROPOFOL 2%",
+   "apresentacao": "Frasco 20 mg/ml",
+   "diluente": "N/A",
+   "fonte": "SCCM PADIS 2018",
+   "estado": "por_validar",
+   "avisos": [
+    "CONTRAINDICADO < 16 anos",
+    "Restrição hídrica",
+    "SAT obrigatório"
+   ],
+   "calculo": "hr",
+   "unidadeDose": "mg/kg/h",
+   "unidadeConcentracao": "mg/ml",
+   "concentracaoPadrao": 20,
+   "concentracaoMin": 20,
+   "concentracaoMax": 20,
+   "concAmpolaMgMl": 20,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 3,
+    "atencaoAte": 4
+   },
+   "doses": [
+    {
+     "v": 0.3,
+     "nota": "RASS 0 a -1"
+    },
+    {
+     "v": 1,
+     "nota": "RASS -1 a -2"
+    },
+    {
+     "v": 2,
+     "nota": "RASS -2 a -3"
+    },
+    {
+     "v": 3,
+     "nota": ""
+    },
+    {
+     "v": 4,
+     "nota": "LIMITE PRIS"
+    }
+   ],
+   "pris": true,
+   "pediatrico": {
+    "contraindicado": true,
+    "motivo": "FDA BLACK BOX WARNING — CONTRAINDICADO < 16 anos.",
+    "fonte": "FDA · EMA · MHRA"
+   }
+  },
+  {
+   "id": "manitol",
+   "classe": "neuro",
+   "nome": "MANITOL 20%",
+   "apresentacao": "Frasco 100g/500ml",
+   "diluente": "Pronto a usar",
+   "fonte": "Neurocritical Care 2020",
+   "estado": "por_validar",
+   "avisos": [
+    "Osmolaridade < 320 mOsm",
+    "Filtro 0,22 µm | Contraindicado IR oligúrica"
+   ],
+   "calculo": "bolus",
+   "unidadeDose": "g/kg",
+   "unidadeConcentracao": "g/ml",
+   "concentracaoPadrao": 0.2,
+   "concentracaoMin": 0.05,
+   "concentracaoMax": 0.25,
+   "concAmpolaMgMl": 200,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 0.75,
+    "atencaoAte": 1.25
+   },
+   "doses": [
+    {
+     "v": 0.25,
+     "nota": "HIC moderada"
+    },
+    {
+     "v": 0.5,
+     "nota": "HIC habitual"
+    },
+    {
+     "v": 1,
+     "nota": "HIC grave"
+    },
+    {
+     "v": 1.25,
+     "nota": "Herniação iminente"
+    },
+    {
+     "v": 1.5,
+     "nota": "Limite Osmol"
+    }
+   ]
+  },
+  {
+   "id": "fenitoina",
+   "classe": "neuro",
+   "nome": "FENITOÍNA 5%",
+   "apresentacao": "50 mg/ml (5%)",
+   "diluente": null,
+   "fonte": "ILAE 2022",
+   "estado": "por_validar",
+   "avisos": [
+    "NUNCA diluir em D5% — precipita",
+    "Vel. máx. adulto: 50 mg/min | ECG contínuo"
+   ],
+   "calculo": null
+  },
+  {
+   "id": "bicarbonato",
+   "classe": "neuro",
+   "nome": "BICARBONATO 8,4%",
+   "apresentacao": "840 mg/10 ml (1 mEq/ml)",
+   "diluente": "D5%",
+   "fonte": "PALS 2020",
+   "estado": "por_validar",
+   "avisos": [
+    "Fórmula: mEq=0,3×BE×Peso — dar 50% e reavaliar",
+    "NEONATOS: diluição 1:1 com D5% OBRIGATÓRIA"
+   ],
+   "calculo": "bolus",
+   "unidadeDose": "mEq/kg",
+   "unidadeConcentracao": "mEq/ml",
+   "concentracaoPadrao": 1,
+   "concentracaoMin": 0.3,
+   "concentracaoMax": 1.5,
+   "concAmpolaMgMl": 84,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 1.5,
+    "atencaoAte": 2.5
+   },
+   "doses": [
+    {
+     "v": 1,
+     "nota": "Acidose metabólica"
+    },
+    {
+     "v": 1.5,
+     "nota": ""
+    },
+    {
+     "v": 2,
+     "nota": "Dose alta"
+    }
+   ]
+  },
+  {
+   "id": "flumazenil",
+   "classe": "neuro",
+   "nome": "FLUMAZENIL",
+   "apresentacao": "0,5 mg/5 ml",
+   "diluente": null,
+   "fonte": "BNFc 2024",
+   "estado": "por_validar",
+   "avisos": [
+    "Duração < BDZ (45-90 min) — monitorizar ressedação",
+    "Precipita convulsões em epilépticos"
+   ],
+   "calculo": null
+  },
+  {
+   "id": "albumina",
+   "classe": "neuro",
+   "nome": "ALBUMINA 4%",
+   "apresentacao": "40 mg/ml — frasco 50/250 ml",
+   "diluente": "N/A",
+   "fonte": "EASL 2018",
+   "estado": "por_validar",
+   "avisos": [
+    "Temperatura ambiente antes de usar",
+    "Filtro 0,22 µm recomendado"
+   ],
+   "calculo": "bolus",
+   "unidadeDose": "g/kg",
+   "unidadeConcentracao": "g/ml",
+   "concentracaoPadrao": 0.04,
+   "concentracaoMin": 0.01,
+   "concentracaoMax": 0.25,
+   "concAmpolaMgMl": 40,
+   "volumePreparacaoMl": 50,
+   "limites": {
+    "seguroAte": 1.5,
+    "atencaoAte": 2.5
+   },
+   "doses": [
+    {
+     "v": 0.5,
+     "nota": "Albumina<20 g/L"
+    },
+    {
+     "v": 1,
+     "nota": "Paracentese<5L"
+    },
+    {
+     "v": 1.5,
+     "nota": "Paracentese>5L"
+    },
+    {
+     "v": 2,
+     "nota": "SHR tipo 1"
+    }
+   ]
+  },
+  {
+   "id": "vancomicina",
+   "classe": "abx",
+   "nome": "VANCOMICINA",
+   "apresentacao": "Pó IV 500mg/1g/1,5g",
+   "diluente": "NaCl 0,9%",
+   "fonte": "IDSA 2020",
+   "estado": "por_validar",
+   "avisos": [
+    "Red-man: infundir ≥ 60 min (≥ 90 min se >1g)",
+    "AUC/MIC alvo 400–600 | Trough 15–20 mcg/ml"
+   ],
+   "calculo": null,
+   "concentracaoPadrao": 5,
+   "unidadeConcentracao": "mg/ml"
+  },
+  {
+   "id": "linezolid",
+   "classe": "abx",
+   "nome": "LINEZOLID 600mg",
+   "apresentacao": "Saco IV 600mg/300ml",
+   "diluente": null,
+   "fonte": "IDSA 2022",
+   "estado": "por_validar",
+   "avisos": [
+    "Monitorizar plaquetas (trombocitopenia >14 dias)",
+    "Risco síndrome serotoninérgica com ISRS/IMAO"
+   ],
+   "calculo": null
+  },
+  {
+   "id": "omeprazol",
+   "classe": "gastro",
+   "nome": "OMEPRAZOL IV",
+   "apresentacao": "40 mg liofilizado IV",
+   "diluente": null,
+   "fonte": "ESGE 2021",
+   "estado": "por_validar",
+   "avisos": [
+    "Reavaliar indicação diariamente",
+    "Risco C.difficile e hipomagnesemia prolongado"
+   ],
+   "calculo": null
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "_nota": "Calculadora dialítica. Só aritmética: não prescreve nem decide. Os limites das máquinas só estão preenchidos quando foi possível confirmar numa fonte oficial (campo «fonte»). Onde está null, o limite NÃO está configurado: copie-o do manual da sua máquina e mude «estado» para «validado» (com nome e data). Referências da literatura estão «por_validar» até assinatura clínica.",
+  "idadePediatricaAnos": 16,
+  "volumeSacoMlPadrao": 5000,
+  "referencias": {
+    "crrtDoseEntregue": { "min": 20, "max": 25, "unidade": "ml/kg/h", "estado": "por_validar", "fonte": "KDIGO 2012 AKI: volume de efluente entregue de 20 a 25 ml/kg/h (prescrever mais para compensar interrupções)" },
+    "crrtFiltracaoMax": { "valor": 0.25, "estado": "por_validar", "fonte": "Prática corrente em CRRT (fracção de filtração abaixo de ~25 %); confirmar com a chefia clínica" },
+    "crrtTrocaHipotermiaMlH": { "valor": 2000, "estado": "validado", "fonte": "IFU Prismaflex ST60/ST100/ST150: atenção à hipotermia ao aumentar volumes de troca acima de 2 L/h" },
+    "hdfFiltracaoMax": { "valor": 0.30, "estado": "por_validar", "fonte": "Prática corrente em HDF pós-diluição (fracção de filtração até ~25–30 %); confirmar" },
+    "hdfConvectivoMinL": { "valor": 23, "estado": "por_validar", "fonte": "Estudos ESHOL/CONVINCE: volume convectivo elevado (cerca de 23 L ou mais por sessão); confirmar" },
+    "ufrMlKgH": { "valor": 13, "estado": "por_validar", "fonte": "Flythe 2011 (Kidney Int): taxa de UF acima de ~13 ml/kg/h associada a maior mortalidade em HD crónica. Referência, não limite" },
+    "spKtVMin": { "valor": 1.2, "alvo": 1.4, "estado": "por_validar", "fonte": "KDOQI 2015: spKt/V alvo 1,4 por sessão, mínimo 1,2 (3 sessões/semana)" }
+  },
+  "maquinas": [
+    { "id": "fresenius-5008", "nome": "Fresenius 5008", "tipo": "intermitente", "modos": ["HD", "HDF_POS", "HDF_PRE"],
+      "limites": { "qbMin": null, "qbMax": null, "qdMin": null, "qdMax": null, "qsubMax": null, "tempoMaxMin": null, "ufrMax": null },
+      "estado": "por_validar", "fonte": "Intervalos de caudal, UF e substituição: copiar do Manual de Utilização do 5008 da sua unidade (não confirmados)." },
+    { "id": "prismaflex", "nome": "PrismaFlex", "tipo": "continua", "terapias": ["SCUF", "CVVH", "CVVHD", "CVVHDF"],
+      "kits": [
+        { "id": "ST60", "nome": "ST60", "qbMin": 100, "qbMax": 450, "pesoMinKg": 11, "vidaH": 72, "vidaL": 780, "fonte": "IFU Prismaflex ST60/ST100/ST150 (Baxter, FDA EUA)", "estado": "validado" },
+        { "id": "ST100", "nome": "ST100", "qbMin": 50, "qbMax": 180, "pesoMinKg": 30, "vidaH": 72, "vidaL": 780, "fonte": "IFU Prismaflex ST60/ST100/ST150 (Baxter, FDA EUA)", "estado": "validado" },
+        { "id": "ST150", "nome": "ST150", "qbMin": 75, "qbMax": 400, "pesoMinKg": 30, "vidaH": 72, "vidaL": 780, "fonte": "IFU Prismaflex ST60/ST100/ST150 (Baxter, FDA EUA)", "estado": "validado" },
+        { "id": "M60", "nome": "M60", "qbMin": null, "qbMax": null, "pesoMinKg": null, "vidaH": null, "vidaL": null, "fonte": "Copiar da IFU do kit M60", "estado": "por_validar" },
+        { "id": "M100", "nome": "M100", "qbMin": null, "qbMax": null, "pesoMinKg": null, "vidaH": null, "vidaL": null, "fonte": "Copiar da IFU do kit M100", "estado": "por_validar" },
+        { "id": "M150", "nome": "M150", "qbMin": null, "qbMax": null, "pesoMinKg": null, "vidaH": null, "vidaL": null, "fonte": "Copiar da IFU do kit M150", "estado": "por_validar" },
+        { "id": "oXiris", "nome": "oXiris", "qbMin": null, "qbMax": null, "pesoMinKg": null, "vidaH": null, "vidaL": null, "fonte": "Copiar da IFU do kit oXiris", "estado": "por_validar" }
+      ],
+      "limites": { "tmpMaxMmHg": 500, "pressaoSangueMaxMmHg": 450 }, "estado": "por_validar",
+      "fonte": "Fórmula do manual/IFU: caudal de ultrafiltração = remoção de fluido + reposição + pré-bomba de sangue (PBP). Caudais de dialisante, reposição e remoção: copiar do Manual do Operador da sua versão de software." },
+    { "id": "aquarius", "nome": "Aquarius+", "tipo": "continua", "terapias": ["SCUF", "CVVH", "CVVHD", "CVVHDF"],
+      "kits": [],
+      "limites": {}, "estado": "por_validar",
+      "fonte": "Manual do Operador do Aquarius: «turnover rate» = taxa de perda programada + reposição em pré e pós-diluição. Intervalos de caudal: copiar do manual da sua versão de software (não confirmados)." }
+  ]
+}
