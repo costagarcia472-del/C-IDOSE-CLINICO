@@ -31,7 +31,7 @@ const V6 = (() => {
   const FAV = () => { try { return JSON.parse(store.get('ceidose.fav.' + uid()) || '[]'); } catch (e) { return []; } }, REC = () => { try { return JSON.parse(store.get('ceidose.rec.' + uid()) || '[]'); } catch (e) { return []; } };
   function extendMenu(M) {
     if (!M.some(m => m.k === 'microbiota')) M.push({ k: 'microbiota', ic: 'microscope', label: 'Microbiota', perm: 'micro.ver' }); if (!M.some(m => m.k === 'terapeutica')) M.push({ k: 'terapeutica', ic: 'rx', label: 'Terapêutica', perm: 'rx.ver' }); if (!M.some(m => m.k === 'dialise')) M.push({ k: 'dialise', ic: 'calc', label: 'Calc. dialítica', perm: 'dial.ver' }); if (!M.some(m => m.k === 'prescdial')) M.push({ k: 'prescdial', ic: 'drop', label: 'Prescr. diálise', perm: 'dg.menu' }); const by = k => M.find(m => m.k === k), pick = ks => ks.map(by).filter(Boolean);
-    const order = [{ sec: 'Principal' }].concat(pick(['dashboard', 'pacientes', 'atendimento']), [{ sec: 'Clínico' }], pick(['laboratorio', 'microbiota', 'internamento', 'avaliacao', 'crrt', 'farmacia', 'terapeutica', 'dialise', 'prescdial']), [{ sec: 'Gestão' }], pick(['financeiro', 'desempenho', 'relatorios']), [{ sec: 'Sistema' }], pick(['sistema']));
+    const order = [{ sec: 'Principal' }].concat(pick(['dashboard', 'pacientes', 'atendimento']), [{ sec: 'Clínico' }], pick(['laboratorio', 'microbiota', 'internamento', 'avaliacao', 'farmacia'])  /* v0.10.0: Terapêutica, Diálise e CRRT vivem no Processo do paciente */, [{ sec: 'Gestão' }], pick(['financeiro', 'desempenho', 'relatorios']), [{ sec: 'Sistema' }], pick(['sistema']));
     M.length = 0; order.forEach(x => M.push(x));
     const sis = M.find(m => m.k === 'sistema'); if (sis) sis.label = 'Configurações';
   }

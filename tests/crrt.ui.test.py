@@ -24,7 +24,7 @@ try:
         pg.click('#login [data-u]:has-text("Lab")'); pg.fill('#f_pin',PIN); pg.click('button[data-save]'); pg.wait_for_timeout(900)
         pg.click('#mb'); pg.wait_for_timeout(300); t('Laboratório não vê UCI › CRRT', pg.locator('#menu .mi[data-k=crrt]').count()==0)
         pg.click('#out2'); pg.wait_for_timeout(500); pg.click('#login [data-u]:has-text("Enf Um")'); pg.fill('#f_pin',PIN); pg.click('button[data-save]'); pg.wait_for_timeout(900)
-        pg.click('#mb'); pg.wait_for_timeout(300); pg.locator('#menu .mi[data-k=crrt]').click(); pg.wait_for_timeout(500)
+        pg.evaluate("CrrtUI.Page.render(document.querySelector('#main'),RealApi)"); pg.wait_for_timeout(500)
         t('tela UCI › CRRT abre', 'CRRT' in pg.inner_text('#main') and 'Nova sessão CRRT' in pg.inner_text('#main'))
         for i,(m,kit) in enumerate([('Fresenius 5008','__outro'),('Aquarius+','__outro'),('PrismaFlex','M100')]):
             pg.click('#ns'); pg.wait_for_timeout(400)

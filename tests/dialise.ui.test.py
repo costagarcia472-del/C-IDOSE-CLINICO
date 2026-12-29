@@ -15,7 +15,7 @@ def ensure(pg,night):
     if pg.evaluate("document.body.classList.contains('noturno')")!=night: pg.click('#tema'); pg.wait_for_timeout(250)
 def logout(pg): pg.click('#out'); pg.wait_for_timeout(600)
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
-def go(pg,k): pg.locator('#menu .mi[data-k=%s]:not(.v6c)'%k).click(); pg.wait_for_timeout(500)
+def go(pg,k): pg.evaluate("(k)=>{const M={terapeutica:RxUI.Page,dialise:DialUI.Page,prescdial:DGUI.Page,crrt:CrrtUI.Page};if(!M[k]){const b=document.querySelector('#menu .mi[data-k='+k+']:not(.v6c)');b.click();return}M[k].render(document.querySelector('#main'),RealApi)}",k); pg.wait_for_timeout(500)  # v0.10.0: o ecrã vive no Processo do paciente; aqui testa-se o componente reutilizado
 def toast(pg): return ' '.join(pg.locator('.toast').all_inner_texts())
 def setv(pg,vals):
     for k,v in vals.items(): pg.fill('#dl'+k,str(v))
@@ -27,8 +27,7 @@ try:
         pg.fill('#bn','Dir'); pg.fill('#bp','482916'); pg.click('#bb'); pg.wait_for_timeout(1000)
         pg.evaluate("""()=>{[['enf1','Enf Um','enfermagem','UCI'],['med1','Med Um','medico','UCI'],['lab1','Lab Um','laboratorio',null]].forEach(x=>RealApi.call('auth:createUser',{user:{id:x[0],name:x[1],role:x[2],label:x[2],service:x[3]},pin:'739201'}));
           [['Ana Adulta',60,70],['Crianca Vinte',9,25]].forEach(a=>{const p=RealApi.call('pac:create',{name:a[0],age:a[1],sex:'M',weight:a[2],service:'UCI'});RealApi.call('pac:admit',{patientId:p.id,bed:'UCI-'+a[1],service:'UCI',diagnosis:'IRA'})})}""")
-        t('Direcção vê a Calculadora dialítica', pg.locator('#menu .mi[data-k=dialise]:not(.v6c)').count()==1)
-        t('ícone próprio no menu (não repetido)', pg.evaluate("(()=>{const q=k=>document.querySelector('#menu .mi[data-k='+k+']:not(.v6c) svg').innerHTML.trim();const a=q('dialise'),b=q('terapeutica'),c=q('farmacia');return a.length>20&&b.length>20&&a!==b&&a!==c&&b!==c})()"))
+        t('Calc. dialítica já não está no menu (vive no Processo do paciente)', pg.locator('#menu .mi[data-k=dialise]:not(.v6c)').count()==0)
         logout(pg); login(pg,'Lab Um'); t('Laboratório não vê a calculadora', pg.locator('#menu .mi[data-k=dialise]:not(.v6c)').count()==0); logout(pg)
         # ---- Médico: intermitente
         login(pg,'Med Um'); ensure(pg,False); go(pg,'dialise')

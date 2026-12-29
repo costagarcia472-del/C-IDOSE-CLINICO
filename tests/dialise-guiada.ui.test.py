@@ -17,7 +17,7 @@ def ensure(pg,night):
     if pg.evaluate("document.body.classList.contains('noturno')")!=night: pg.click('#tema'); pg.wait_for_timeout(250)
 def logout(pg): pg.click('#out'); pg.wait_for_timeout(600)
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
-def go(pg,k): pg.locator('#menu .mi[data-k=%s]:not(.v6c)'%k).click(); pg.wait_for_timeout(600)
+def go(pg,k): pg.evaluate("(k)=>{const M={terapeutica:RxUI.Page,dialise:DialUI.Page,prescdial:DGUI.Page,crrt:CrrtUI.Page};if(!M[k]){const b=document.querySelector('#menu .mi[data-k='+k+']:not(.v6c)');b.click();return}M[k].render(document.querySelector('#main'),RealApi)}",k); pg.wait_for_timeout(600)  # v0.10.0: o ecrã vive no Processo do paciente; aqui testa-se o componente reutilizado
 def toast(pg): return ' '.join(pg.locator('.toast').all_inner_texts())
 def tab(pg,k): pg.click('.tab[data-tab=%s]'%k); pg.wait_for_timeout(500)
 def setv(pg,vals):
@@ -30,10 +30,9 @@ try:
         pg.fill('#bn','Dir'); pg.fill('#bp','482916'); pg.click('#bb'); pg.wait_for_timeout(1000)
         pg.evaluate("""()=>{[['enf1','Enf Um','enfermagem','UCI'],['med1','Med Um','medico','UCI'],['lab1','Lab Um','laboratorio',null]].forEach(x=>RealApi.call('auth:createUser',{user:{id:x[0],name:x[1],role:x[2],label:x[2],service:x[3]},pin:'739201'}));
           [['Ana Adulta',60,70],['Bento SemPeso',50,null]].forEach(a=>{const p=RealApi.call('pac:create',{name:a[0],age:a[1],sex:'M',weight:a[2],service:'UCI'});RealApi.call('pac:admit',{patientId:p.id,bed:'UCI-'+a[1],service:'UCI',diagnosis:'IRA'})})}""")
-        t('Direcção vê Prescr. diálise (ícone próprio)', pg.locator('#menu .mi[data-k=prescdial]:not(.v6c)').count()==1 and pg.evaluate("(()=>{const q=k=>document.querySelector('#menu .mi[data-k='+k+']:not(.v6c) svg').innerHTML.trim();const a=q('prescdial');return a.length>20&&['dialise','terapeutica','farmacia','crrt'].every(k=>q(k)!==a)})()"))
         logout(pg)
         # ---- Laboratório: gasometria validada e análises pelo formulário
-        login(pg,'Lab Um'); t('Laboratório vê o módulo só com o separador Análises', pg.locator('#menu .mi[data-k=prescdial]:not(.v6c)').count()==1)
+        login(pg,'Lab Um'); t('Prescr. diálise já não está no menu (vive no Processo do paciente)', pg.locator('#menu .mi[data-k=prescdial]:not(.v6c)').count()==0)
         pg.evaluate("""()=>{const pid=(x=>x.rows||x)(RealApi.call('pac:list',{})).find(x=>x.name==='Ana Adulta').id; const r=RealApi.call('gas:addManual',{args:[{patientId:pid,params:{K:4.1,Na:138,HCO3:20,Ca:1.10,Lac:2.4,Hct:30}}]}); RealApi.call('gas:validate',{args:[r.uuid]})}""")
         go(pg,'prescdial'); t('Laboratório: só um separador (Análises)', pg.locator('.tab').count()==1 and 'Registar análise' in pg.inner_text('#main'))
         pg.select_option('#dglp',label='Ana Adulta'); 

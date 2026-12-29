@@ -52,6 +52,9 @@ Ficheiro `ceidose.config.json` na pasta de dados da aplicação (`%APPDATA%\CEID
 - **Terapêutica**: calculadora farmacológica (ml/h, bólus, preparação, zonas de segurança, limites pediátricos), elaboração de prescrição estruturada com avisos pela condição do doente, assinatura com PIN, folha PDF e anulação com motivo. Ver `docs/18-terapeutica.md`.
 - Catálogo em `config/farmacos.json`: todos os fármacos, doses e regras estão **por validar** até a chefia clínica/Farmácia os assinar. O sistema calcula e avisa; não prescreve nem decide.
 
+## Novidades da versão 0.10.0
+**Processo do paciente** (estrutura do CEIDOSE V5): ao clicar num doente abre-se o processo, com os separadores Processo, Terapêutica, Gasometria, Scores, Procedimentos, Administrações, Diálise (prescrição guiada + calculadora), CRRT e Microbiota. Tudo o que é intervenção clínica passou para dentro do processo: **Terapêutica, Calc. dialítica, Prescr. diálise e CRRT já não estão no menu lateral.** A Terapêutica e a Gasometria seguem o V5 DEMO (mesmo desenho e funcionamento; motor de interpretação ácido-base do V5) e acrescentam o histórico completo das anteriores (incluindo prescrições estruturadas antigas e resultados do analisador i15), com anulação e motivo. Detalhes em `docs/22-processo-do-paciente.md`.
+
 ## Novidades da versão 0.9.0
 Prescrição dialítica guiada (módulo «Prescr. diálise»): peso do processo, exames da gasometria validada e do novo registo de análises, bloqueio com lista do que falta, avisos (fracção de filtração, coagulação, citrato, UF vs hemodinâmica), dose prescrita e dose realmente entregue com as paragens da sessão, proposta com aprovação do médico por PIN e instantâneo versionado para auditoria. Ver docs/20-prescricao-dialitica-guiada.md. Só ficheiros e tabelas novos.
 

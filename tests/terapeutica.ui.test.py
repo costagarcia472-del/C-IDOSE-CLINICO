@@ -15,7 +15,7 @@ def ensure(pg,night):
     if pg.evaluate("document.body.classList.contains('noturno')")!=night: pg.click('#tema'); pg.wait_for_timeout(250)
 def logout(pg): pg.click('#out'); pg.wait_for_timeout(600)
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
-def go(pg,k): pg.locator('#menu .mi[data-k=%s]:not(.v6c)'%k).click(); pg.wait_for_timeout(500)
+def go(pg,k): pg.evaluate("(k)=>{const M={terapeutica:RxUI.Page,dialise:DialUI.Page,prescdial:DGUI.Page,crrt:CrrtUI.Page};if(!M[k]){const b=document.querySelector('#menu .mi[data-k='+k+']:not(.v6c)');b.click();return}M[k].render(document.querySelector('#main'),RealApi)}",k); pg.wait_for_timeout(500)  # v0.10.0: o ecrã vive no Processo do paciente; aqui testa-se o componente reutilizado
 def toast(pg): return ' '.join(pg.locator('.toast').all_inner_texts())
 def pick(pg,cls,drug):
     pg.click('.rxchip[data-c=%s]'%cls); pg.click('.rxdrug[data-d=%s]'%drug); pg.wait_for_timeout(150)
@@ -26,7 +26,7 @@ try:
         pg.fill('#bn','Dir'); pg.fill('#bp','482916'); pg.click('#bb'); pg.wait_for_timeout(1000)
         pg.evaluate("""()=>{[['enf1','Enf Um','enfermagem','UCI'],['med1','Med Um','medico','UCI'],['lab1','Lab Um','laboratorio',null]].forEach(x=>RealApi.call('auth:createUser',{user:{id:x[0],name:x[1],role:x[2],label:x[2],service:x[3]},pin:'739201'}));
           [['Ana Adulta',50,70,0],['Crianca Dez',10,30,1],['Sem Peso',40,null,2]].forEach(a=>{const p=RealApi.call('pac:create',{name:a[0],age:a[1],weight:a[2],service:'UCI'});RealApi.call('pac:admit',{patientId:p.id,bed:'UCI-'+(a[3]+1),service:'UCI',diagnosis:'sepsis'})})}""")
-        t('Direcção vê Terapêutica no menu (leitura)', pg.locator('#menu .mi[data-k=terapeutica]:not(.v6c)').count()==1)
+        t('Terapêutica já não está no menu (vive no Processo do paciente)', pg.locator('#menu .mi[data-k=terapeutica]:not(.v6c)').count()==0)
         logout(pg)
         # ---- Laboratório não tem o módulo
         login(pg,'Lab Um'); t('Laboratório não vê Terapêutica', pg.locator('#menu .mi[data-k=terapeutica]:not(.v6c)').count()==0); logout(pg)
