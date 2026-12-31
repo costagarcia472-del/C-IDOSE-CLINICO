@@ -2,6 +2,9 @@
 
 Plataforma de apoio à gestão clínica para a UTI e os serviços de internamento. Aplicação Electron 22 (Windows 7 a 11), base local SQLite, funciona sem internet. Lê o v5 apenas em leitura e nunca o altera.
 
+## Novidades da versão 0.11.0
+Processo estilo V3.3: História clínica, Exame físico, Exames por categorias, Balanço hídrico ligado à terapêutica (> 50 ml automático), CURB-65, Diálise/CRRT numa só aba, Estatísticas, impressão do processo; modo noturno removido. Ver docs/23-processo-v3-3.md.
+
 ## Como obter o instalador (.exe)
 1. Envie o conteúdo desta pasta para um repositório GitHub (veja "Enviar para o GitHub").
 2. Abra o separador **Actions**. O fluxo `build-windows` corre sozinho a cada envio (ou use **Run workflow**).

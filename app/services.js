@@ -3,7 +3,7 @@
 const { openDb } = require('./db'); const { Auth } = require('./auth'); const { V5Provider } = require('./v5-provider');
 const { AvaliacaoService } = require('../modules/avaliacao/service'); const { FinService } = require('../modules/financeiro/service');
 const { ClinService } = require('../modules/clinico/service'); const { feedAct, voidAct } = require('../adapters/v5-readonly/sync'); const fs = require('fs'), path = require('path');
-const { MicrobiotaService } = require('../modules/microbiota/service'); const { ProcessoService } = require('../modules/processo/service'); const { TerapeuticaService } = require('../modules/terapeutica/service'); const { DialiseService } = require('../modules/dialise/service'); const { DialiseGuiadaService } = require('../modules/dialise/guiada'); const { CrrtService } = require('../modules/crrt/service'); const { PerfService } = require('../modules/desempenho/service'); const { GasService } = require('../modules/gasometro/service');
+const { MicrobiotaService } = require('../modules/microbiota/service'); const { ProcessoService } = require('../modules/processo/service'); const { RegistosService } = require('../modules/processo/registos'); const { TerapeuticaService } = require('../modules/terapeutica/service'); const { DialiseService } = require('../modules/dialise/service'); const { DialiseGuiadaService } = require('../modules/dialise/guiada'); const { CrrtService } = require('../modules/crrt/service'); const { PerfService } = require('../modules/desempenho/service'); const { GasService } = require('../modules/gasometro/service');
 function createServices(cfg, deps) {
   deps = deps || {}; const d = deps.db || openDb(cfg.dbFile), db = d.db, v5 = new V5Provider(cfg.v5, deps.v5deps), now = deps.now;
   const avCfg = Object.assign({}, cfg.avaliacao || {}); const auth = new Auth({ db, now, idleMin: cfg.sessaoInactividadeMin });
@@ -29,6 +29,7 @@ function createServices(cfg, deps) {
   let appVer = '0'; try { appVer = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).version; } catch (e) { }
   const dialg = new DialiseGuiadaService({ db, now, dial, config: dgCfg, appVersion: appVer, hashes: { dialise: require('crypto').createHash('sha256').update(dxRaw).digest('hex'), guiada: require('crypto').createHash('sha256').update(dgRaw).digest('hex') }, patientList: () => clin.db.prepare('SELECT * FROM cl_patients ORDER BY name').all().map(rxView), vasoIds: ((rxCfg && rxCfg.farmacos) || []).filter(f => f.classe === 'vaso').map(f => f.id), hospital: (cfg && cfg.hospitalNome) || 'CÉIDOSE', patientInfo: id => rxView(clin._row(id)) });
   const proc = new ProcessoService({ db, now, patientInfo: id => rxView(clin._row(id)), terap, gas });
-  return { proc, driver: d.driver, db, cfg, cfgFile: deps.cfgFile || null, auth, v5, clin, crrt, micro, terap, dial, dialg, aval, fin, perf, gas, close() { try { gas.stop(); } catch (e) { } try { db.close(); } catch (e) { } } };
+  const reg = new RegistosService({ db, now, patientInfo: id => rxView(clin._row(id)), proc });
+  return { reg, proc, driver: d.driver, db, cfg, cfgFile: deps.cfgFile || null, auth, v5, clin, crrt, micro, terap, dial, dialg, aval, fin, perf, gas, close() { try { gas.stop(); } catch (e) { } try { db.close(); } catch (e) { } } };
 }
 module.exports = { createServices };

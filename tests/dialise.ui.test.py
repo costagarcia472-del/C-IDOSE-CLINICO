@@ -12,7 +12,7 @@ PIN='739201'
 def login(pg,name,pin=PIN):
     pg.click('#login [data-u]:has-text("%s")'%name); pg.fill('#f_pin',pin); pg.click('#mod button[data-save]'); pg.wait_for_timeout(900)
 def ensure(pg,night):
-    if pg.evaluate("document.body.classList.contains('noturno')")!=night: pg.click('#tema'); pg.wait_for_timeout(250)
+    return  # v0.11.0: modo noturno removido
 def logout(pg): pg.click('#out'); pg.wait_for_timeout(600)
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
 def go(pg,k): pg.evaluate("(k)=>{const M={terapeutica:RxUI.Page,dialise:DialUI.Page,prescdial:DGUI.Page,crrt:CrrtUI.Page};if(!M[k]){const b=document.querySelector('#menu .mi[data-k='+k+']:not(.v6c)');b.click();return}M[k].render(document.querySelector('#main'),RealApi)}",k); pg.wait_for_timeout(500)  # v0.10.0: o ecrã vive no Processo do paciente; aqui testa-se o componente reutilizado
@@ -74,7 +74,6 @@ try:
                 pg.select_option('#dlm','fresenius-5008') if pg.locator('#dlm').count() else None
             t('sem scroll horizontal %dx%d nos 2 modos e 2 abas'%(vw,vh), okp)
         pg.set_viewport_size({'width':1366,'height':768}); ensure(pg,True); pg.click('.tab[data-tab=calc]'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/dl_dark.png')
-        t('modo noturno: cartão escuro', pg.evaluate("getComputedStyle(document.querySelector('.rxp')).backgroundColor")=='rgb(26, 34, 51)')
         t('sem erros JS', not errs)
         if errs: print(errs)
         b.close()

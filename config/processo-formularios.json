@@ -1,0 +1,779 @@
+{
+ "_nota": "Formulários da História Clínica e do Exame Físico (campos do CEIDOSE V3.3). Adulto <> pediátrico pela idade registada (< 16 anos), com escolha explícita quando a idade não está registada. Nenhum valor é pré-preenchido.",
+ "historia": {
+  "adult": [
+   {
+    "t": "Motivo de internamento",
+    "f": [
+     {
+      "k": "motivoInternamento",
+      "l": "Queixa principal / motivo de internamento",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "História da doença actual",
+    "f": [
+     {
+      "k": "historiaDoencaActual",
+      "l": "Descrição detalhada (início, evolução, sintomas, tratamentos anteriores)",
+      "t": "text",
+      "area": 4
+     }
+    ]
+   },
+   {
+    "t": "Antecedentes pessoais",
+    "f": [
+     {
+      "k": "antecedentes",
+      "l": "Patologias",
+      "t": "checks",
+      "opts": [
+       "HTA",
+       "DM tipo 2",
+       "DRC",
+       "DPOC/Asma",
+       "ICC",
+       "Arritmia crónica",
+       "AVC/AIT",
+       "Neoplasia",
+       "Imunossupressão",
+       "Cirurgia prévia",
+       "IH",
+       "Doença coronária"
+      ]
+     },
+     {
+      "k": "antecedentesOutros",
+      "l": "Outros antecedentes",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "Medicação e alergias",
+    "f": [
+     {
+      "k": "medicacaoHabitual",
+      "l": "Medicação habitual",
+      "t": "text",
+      "area": 3
+     },
+     {
+      "k": "alergias",
+      "l": "Alergias / intolerâncias",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "Hábitos e história social",
+    "f": [
+     {
+      "k": "habitosTaba",
+      "l": "Tabagismo",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Não"
+       ],
+       [
+        "1",
+        "Sim (activo)"
+       ],
+       [
+        "2",
+        "Ex-fumador"
+       ]
+      ]
+     },
+     {
+      "k": "habitosAlco",
+      "l": "Etilismo",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Não"
+       ],
+       [
+        "1",
+        "Moderado"
+       ],
+       [
+        "2",
+        "Grave"
+       ]
+      ]
+     },
+     {
+      "k": "habitosDrogas",
+      "l": "Drogas ilícitas",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Não"
+       ],
+       [
+        "1",
+        "Sim"
+       ]
+      ]
+     },
+     {
+      "k": "historiaFamiliar",
+      "l": "História familiar relevante",
+      "t": "text",
+      "area": true
+     }
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "t": "Motivo de internamento",
+    "f": [
+     {
+      "k": "motivoInternamento",
+      "l": "Queixa principal / motivo de internamento",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "História da doença actual",
+    "f": [
+     {
+      "k": "historiaDoencaActual",
+      "l": "Descrição detalhada (início, evolução, sintomas, tratamentos anteriores)",
+      "t": "text",
+      "area": 4
+     }
+    ]
+   },
+   {
+    "t": "Antecedentes pessoais",
+    "f": [
+     {
+      "k": "antecedentes",
+      "l": "Patologias",
+      "t": "checks",
+      "opts": [
+       "Prematuridade",
+       "Cardiopatia congénita",
+       "Síndrome genético",
+       "Epilepsia",
+       "Asma/Broncospasmo",
+       "DM tipo 1",
+       "Neoplasia",
+       "Transplante",
+       "Imunossupressão"
+      ]
+     },
+     {
+      "k": "antecedentesOutros",
+      "l": "Outros antecedentes",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "Medicação e alergias",
+    "f": [
+     {
+      "k": "medicacaoHabitual",
+      "l": "Medicação habitual",
+      "t": "text",
+      "area": 3
+     },
+     {
+      "k": "alergias",
+      "l": "Alergias / intolerâncias",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "Hábitos e história social",
+    "f": [
+     {
+      "k": "habitosTaba",
+      "l": "Tabagismo",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Não"
+       ],
+       [
+        "1",
+        "Sim (activo)"
+       ],
+       [
+        "2",
+        "Ex-fumador"
+       ]
+      ]
+     },
+     {
+      "k": "habitosAlco",
+      "l": "Etilismo",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Não"
+       ],
+       [
+        "1",
+        "Moderado"
+       ],
+       [
+        "2",
+        "Grave"
+       ]
+      ]
+     },
+     {
+      "k": "habitosDrogas",
+      "l": "Drogas ilícitas",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Não"
+       ],
+       [
+        "1",
+        "Sim"
+       ]
+      ]
+     },
+     {
+      "k": "historiaFamiliar",
+      "l": "História familiar relevante",
+      "t": "text",
+      "area": true
+     }
+    ]
+   },
+   {
+    "t": "História perinatal",
+    "f": [
+     {
+      "k": "tipoParto",
+      "l": "Tipo de parto",
+      "t": "select",
+      "opts": [
+       [
+        "eutocico",
+        "Eutócico"
+       ],
+       [
+        "cesariana",
+        "Cesariana"
+       ],
+       [
+        "forceps",
+        "Fórceps"
+       ],
+       [
+        "ventosa",
+        "Ventosa"
+       ]
+      ]
+     },
+     {
+      "k": "igSemanas",
+      "l": "IG (semanas)",
+      "t": "number",
+      "min": 22,
+      "max": 44,
+      "step": 1
+     },
+     {
+      "k": "pesoNascer",
+      "l": "Peso ao nascer (g)",
+      "t": "number",
+      "min": 300,
+      "max": 6500,
+      "step": 1
+     },
+     {
+      "k": "apgar1",
+      "l": "APGAR 1 min",
+      "t": "number",
+      "min": 0,
+      "max": 10,
+      "step": 1
+     },
+     {
+      "k": "apgar5",
+      "l": "APGAR 5 min",
+      "t": "number",
+      "min": 0,
+      "max": 10,
+      "step": 1
+     },
+     {
+      "k": "intercorrencias",
+      "l": "Intercorrências perinatais",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "Desenvolvimento e alimentação",
+    "f": [
+     {
+      "k": "desenvolvimentoPsicomotor",
+      "l": "Desenvolvimento psicomotor",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "estadoVacinal",
+      "l": "Estado vacinal (PNV)",
+      "t": "select",
+      "opts": [
+       [
+        "em_dia",
+        "Em dia"
+       ],
+       [
+        "incompleto",
+        "Incompleto"
+       ],
+       [
+        "desconhecido",
+        "Desconhecido"
+       ]
+      ]
+     },
+     {
+      "k": "alimentacao",
+      "l": "Alimentação",
+      "t": "select",
+      "opts": [
+       [
+        "materno",
+        "Aleitamento materno"
+       ],
+       [
+        "artificial",
+        "Artificial"
+       ],
+       [
+        "misto",
+        "Misto"
+       ],
+       [
+        "diversificada",
+        "Diversificada"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "exame": {
+  "adult": [
+   {
+    "t": "Aspecto geral",
+    "f": [
+     {
+      "k": "aspectoGeral",
+      "l": "Aspecto geral",
+      "t": "select",
+      "opts": [
+       [
+        "BEG — Bom estado geral",
+        "BEG — Bom estado geral"
+       ],
+       [
+        "MEG — Mau estado geral",
+        "MEG — Mau estado geral"
+       ],
+       [
+        "REG — Regular estado geral",
+        "REG — Regular estado geral"
+       ],
+       [
+        "Muito grave / Crítico",
+        "Muito grave / Crítico"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Sinais vitais",
+    "f": [
+     {
+      "k": "fc",
+      "l": "FC (bpm)",
+      "t": "number",
+      "min": 0,
+      "max": 300,
+      "step": 1
+     },
+     {
+      "k": "fr",
+      "l": "FR (rpm)",
+      "t": "number",
+      "min": 0,
+      "max": 120,
+      "step": 1
+     },
+     {
+      "k": "ta_s",
+      "l": "TA sistólica (mmHg)",
+      "t": "number",
+      "min": 0,
+      "max": 350,
+      "step": 1
+     },
+     {
+      "k": "ta_d",
+      "l": "TA diastólica (mmHg)",
+      "t": "number",
+      "min": 0,
+      "max": 250,
+      "step": 1
+     },
+     {
+      "k": "temp",
+      "l": "Temperatura (°C)",
+      "t": "number",
+      "min": 25,
+      "max": 45,
+      "step": 0.1
+     },
+     {
+      "k": "spo2",
+      "l": "SpO₂ (%)",
+      "t": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "k": "glicemia",
+      "l": "Glicemia (mg/dL)",
+      "t": "number",
+      "min": 0,
+      "max": 1500,
+      "step": 1
+     }
+    ]
+   },
+   {
+    "t": "Cabeça, pescoço e pele",
+    "f": [
+     {
+      "k": "cabecaPescoco",
+      "l": "Cabeça e pescoço (escleróticas, mucosas, gânglios, TVC)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "pele",
+      "l": "Pele (cor, turgor, lesões, perfusão periférica)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "edema",
+      "l": "Edemas (grau)",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Sem edemas"
+       ],
+       [
+        "1",
+        "1+ (leve)"
+       ],
+       [
+        "2",
+        "2+ (moderado)"
+       ],
+       [
+        "3",
+        "3+ (grave)"
+       ],
+       [
+        "4",
+        "4+ (anasarca)"
+       ]
+      ]
+     },
+     {
+      "k": "crt",
+      "l": "CRT (seg)",
+      "t": "number",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+     }
+    ]
+   },
+   {
+    "t": "Tórax, pulmões e cardiovascular",
+    "f": [
+     {
+      "k": "toraxPulmoes",
+      "l": "Tórax / pulmões (MV, sons adventícios, simetria)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "cardiovascular",
+      "l": "Cardiovascular (S1S2, sopros, pulsos periféricos, ritmo)",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "Abdómen, neurológico e extremidades",
+    "f": [
+     {
+      "k": "abdome",
+      "l": "Abdómen (inspecção, palpação, peristaltismo, ruídos)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "neurologico",
+      "l": "Neurológico (GCS, pupilas, força, reflexos)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "extremidades",
+      "l": "Extremidades (tonus, deformidades, temperatura)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "notas",
+      "l": "Notas / outros achados",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "t": "Aspecto geral",
+    "f": [
+     {
+      "k": "aspectoGeral",
+      "l": "Aspecto geral",
+      "t": "select",
+      "opts": [
+       [
+        "BEG — Bom estado geral",
+        "BEG — Bom estado geral"
+       ],
+       [
+        "MEG — Mau estado geral",
+        "MEG — Mau estado geral"
+       ],
+       [
+        "REG — Regular estado geral",
+        "REG — Regular estado geral"
+       ],
+       [
+        "Muito grave / Crítico",
+        "Muito grave / Crítico"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Sinais vitais",
+    "f": [
+     {
+      "k": "fc",
+      "l": "FC (bpm)",
+      "t": "number",
+      "min": 0,
+      "max": 300,
+      "step": 1
+     },
+     {
+      "k": "fr",
+      "l": "FR (rpm)",
+      "t": "number",
+      "min": 0,
+      "max": 120,
+      "step": 1
+     },
+     {
+      "k": "ta_s",
+      "l": "TA sistólica (mmHg)",
+      "t": "number",
+      "min": 0,
+      "max": 350,
+      "step": 1
+     },
+     {
+      "k": "ta_d",
+      "l": "TA diastólica (mmHg)",
+      "t": "number",
+      "min": 0,
+      "max": 250,
+      "step": 1
+     },
+     {
+      "k": "temp",
+      "l": "Temperatura (°C)",
+      "t": "number",
+      "min": 25,
+      "max": 45,
+      "step": 0.1
+     },
+     {
+      "k": "spo2",
+      "l": "SpO₂ (%)",
+      "t": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1
+     },
+     {
+      "k": "glicemia",
+      "l": "Glicemia (mg/dL)",
+      "t": "number",
+      "min": 0,
+      "max": 1500,
+      "step": 1
+     },
+     {
+      "k": "pc",
+      "l": "PC (cm)",
+      "t": "number",
+      "min": 10,
+      "max": 70,
+      "step": 0.5
+     }
+    ]
+   },
+   {
+    "t": "Cabeça, pescoço e pele",
+    "f": [
+     {
+      "k": "cabecaPescoco",
+      "l": "Cabeça e pescoço (escleróticas, mucosas, gânglios, TVC)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "pele",
+      "l": "Pele (cor, turgor, lesões, perfusão periférica)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "edema",
+      "l": "Edemas (grau)",
+      "t": "select",
+      "opts": [
+       [
+        "0",
+        "Sem edemas"
+       ],
+       [
+        "1",
+        "1+ (leve)"
+       ],
+       [
+        "2",
+        "2+ (moderado)"
+       ],
+       [
+        "3",
+        "3+ (grave)"
+       ],
+       [
+        "4",
+        "4+ (anasarca)"
+       ]
+      ]
+     },
+     {
+      "k": "crt",
+      "l": "CRT (seg)",
+      "t": "number",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+     }
+    ]
+   },
+   {
+    "t": "Tórax, pulmões e cardiovascular",
+    "f": [
+     {
+      "k": "toraxPulmoes",
+      "l": "Tórax / pulmões (MV, sons adventícios, simetria)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "cardiovascular",
+      "l": "Cardiovascular (S1S2, sopros, pulsos periféricos, ritmo)",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   },
+   {
+    "t": "Abdómen, neurológico e extremidades",
+    "f": [
+     {
+      "k": "abdome",
+      "l": "Abdómen (inspecção, palpação, peristaltismo, ruídos)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "neurologico",
+      "l": "Neurológico (GCS, pupilas, força, reflexos)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "extremidades",
+      "l": "Extremidades (tonus, deformidades, temperatura)",
+      "t": "text",
+      "area": 2
+     },
+     {
+      "k": "notas",
+      "l": "Notas / outros achados",
+      "t": "text",
+      "area": 2
+     }
+    ]
+   }
+  ]
+ }
+}

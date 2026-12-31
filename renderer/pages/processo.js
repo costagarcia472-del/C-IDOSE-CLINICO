@@ -19,17 +19,20 @@ const PPUI = (() => {
     pid: null, tab: 'ficha', api: null, host: null, after: null,
     open(api, id, after) { this.api = api; this.pid = id; this.after = after; this.host = $('#main'); this.draw(); },
     tabs(api) {
-      const role = (api.user() || {}).role, L = this.limitado ? [] : [{ k: 'ficha', l: 'Processo' }]; if (this.limitado) { if (api.can('pp.ver')) L.push({ k: 'gaso', l: 'Gasometria' }); if (api.can('dg.menu')) L.push({ k: 'dial', l: 'Diálise' }); return L; }
-      if (api.can('rx.ver')) L.push({ k: 'terap', l: 'Terapêutica' }); if (api.can('pp.ver')) L.push({ k: 'gaso', l: 'Gasometria' });
+      const role = (api.user() || {}).role, L = this.limitado ? [] : [{ k: 'ficha', l: 'Processo' }];
+      if (this.limitado) { if (api.can('pp.ver')) { L.push({ k: 'gaso', l: 'Gasometria' }); L.push({ k: 'exames', l: 'Exames' }); } if (api.can('dg.menu')) L.push({ k: 'dial', l: 'Diálise' }); return L; }
+      if (api.can('pp.ver')) { L.push({ k: 'hc', l: 'História clínica' }); L.push({ k: 'ef', l: 'Exame físico' }); }
+      if (api.can('rx.ver')) L.push({ k: 'terap', l: 'Terapêutica' }); if (api.can('pp.ver')) { L.push({ k: 'gaso', l: 'Gasometria' }); L.push({ k: 'exames', l: 'Exames' }); L.push({ k: 'bh', l: 'Balanço hídrico' }); }
       if (['enfermagem', 'medico', 'direcao', 'chefe_servico'].indexOf(role) >= 0) L.push({ k: 'scores', l: 'Scores' });
       if (api.can('clin.ver')) { L.push({ k: 'proc', l: 'Procedimentos' }); L.push({ k: 'adm', l: 'Administrações' }); }
-      if (api.can('dg.menu') || api.can('dial.ver')) L.push({ k: 'dial', l: 'Diálise' }); if (api.can('crrt.ver')) L.push({ k: 'crrt', l: 'CRRT' }); if (api.can('micro.ver')) L.push({ k: 'micro', l: 'Microbiota' });
+      if (api.can('dg.menu') || api.can('dial.ver') || api.can('crrt.ver')) L.push({ k: 'dial', l: 'Diálise / CRRT' }); if (api.can('micro.ver')) L.push({ k: 'micro', l: 'Microbiota' });
       return L;
     },
     draw() {
       const api = this.api, h = this.host; if (h._ppmo) { try { h._ppmo.disconnect(); } catch (e) { } h._ppmo = null; } h.classList.remove('pp-embed'); let f = null, p; try { f = api.cl.ficha(this.pid); p = f.paciente; } catch (e) { f = null; try { p = api.pp.ctx(this.pid).patient; } catch (e2) { h.innerHTML = '<p class="alertbar" role="alert">' + E(e.message) + '</p>'; return; } } this.f = f; this.limitado = !f; { const T = this.tabs(api); if (!T.length) { h.innerHTML = '<p class="alertbar" role="alert">Sem permissão para ver este processo.</p>'; return; } if (!T.some(t => t.k === this.tab)) this.tab = T[0].k; }
-      h.innerHTML = '<div class="crumbs"><button type="button" class="btn" id="ppback">' + U.icon('left') + ' Voltar à lista</button></div><div class="pp-head"><div><h1>' + E(p.name) + '</h1><div class="mut">Processo <b>' + E(p.process) + '</b> · ' + (p.status === 'internado' ? 'cama ' + E(p.bed || '—') + ' · ' + E(p.service || '') : 'sem internamento activo') + ' · ' + E(p.ageLabel || '') + (p.weight ? ' · ' + E(String(p.weight).replace('.', ',')) + ' kg' : ' · peso não registado') + '</div></div><div>' + (p.status === 'internado' ? badge('internado', 'b-ok') : badge(p.status || '—', 'b-in')) + '</div></div>' +
+      h.innerHTML = '<div class="crumbs"><button type="button" class="btn" id="ppback">' + U.icon('left') + ' Voltar à lista</button>' + (this.limitado ? '' : '<button type="button" class="btn" id="ppprint">Imprimir processo completo</button>') + '</div><div class="pp-head"><div><h1>' + E(p.name) + '</h1><div class="mut">Processo <b>' + E(p.process) + '</b> · ' + (p.status === 'internado' ? 'cama ' + E(p.bed || '—') + ' · ' + E(p.service || '') : 'sem internamento activo') + ' · ' + E(p.ageLabel || '') + (p.weight ? ' · ' + E(String(p.weight).replace('.', ',')) + ' kg' : ' · peso não registado') + '</div></div><div>' + (p.status === 'internado' ? badge('internado', 'b-ok') : badge(p.status || '—', 'b-in')) + '</div></div>' +
         '<div class="ptabs" role="tablist" aria-label="Processo do paciente">' + this.tabs(api).map(t => '<button type="button" class="ctb" role="tab" data-t="' + t.k + '" aria-selected="' + (this.tab === t.k) + '">' + E(t.l) + '</button>').join('') + '</div><div id="ppb" class="pp-body"></div>';
+      PPX.api = api; if ($('#ppprint', h)) $('#ppprint', h).onclick = () => { try { PPX.printProcesso(api, this.pid, p); } catch (e) { U.toast(e.message, 'er', 6000); } };
       $('#ppback', h).onclick = () => { if (this.after) this.after(); else go('pacientes'); };
       $$('.ctb', h).forEach(b => b.onclick = () => { this.tab = b.dataset.t; this.draw(); });
       const body = $('#ppb', h); try { this['t_' + this.tab](body, api, p); } catch (e) { body.innerHTML = '<p class="alertbar" role="alert">' + E(e.message) + '</p>'; }
@@ -46,11 +49,15 @@ const PPUI = (() => {
       const on = (id, fn) => { if ($('#' + id, b)) $('#' + id, b).onclick = fn; };
       on('pe', () => C.editar(api, p, again)); on('pt', () => C.transferir(api, p, again)); on('pa', () => C.alta(api, p, again)); on('pm', () => C.admitir(api, p, again)); on('pn', () => C.notas(api, p, again));
     },
+    t_hc(b, api, p) { PPX.tabVersionada(b, api, this.pid, p, 'hc'); },
+    t_ef(b, api, p) { PPX.tabVersionada(b, api, this.pid, p, 'ef'); },
+    t_exames(b, api, p) { PPX.tabExames(b, api, this.pid, p); },
+    t_bh(b, api, p) { PPX.tabBH(b, api, this.pid, p); },
     t_terap(b, api) { V5Rx.Page.render(b, api, this.pid); },
     t_gaso(b, api) { V5Gaso.Page.render(b, api, this.pid); },
     t_scores(b, api, p) {
       if (p.status !== 'internado') { b.innerHTML = '<p class="rxpend">Os scores e observações são registados para doentes internados.</p>'; return; }
-      embed(b, PageAval, { pid: this.pid, tab: 'painel' }, api);
+      b.innerHTML = '<div id="curb"></div><div id="avh"></div>'; PPX.curbCard($('#curb', b), api, this.pid, p); embed($('#avh', b), PageAval, { pid: this.pid, tab: 'painel' }, api);
     },
     // ---------- Procedimentos
     t_proc(b, api, p) {
@@ -73,15 +80,16 @@ const PPUI = (() => {
       if ($('#aa', b)) $('#aa', b).onclick = () => { let ms = []; try { ms = api.cl.farmacia().meds.filter(m => m.activo && m.qty > 0 && !m.expirado); } catch (e) { U.toast(e.message, 'er', 6000); return; } if (!ms.length) { U.toast('Não há medicamentos com stock válido', 'am', 5000); return; }
         form('Administrar · ' + p.name, sel('am', 'Medicamento', ms.map(m => '<option value="' + E(m.id) + '">' + E(m.nome + ' (' + m.qty + ')') + '</option>').join('')) + U.field('ad', 'Dose', 'text', 'required maxlength="60"') + U.field('av', 'Via (EV, IM, VO…)', 'text', 'maxlength="20"') + U.field('aq', 'Unidades gastas do stock', 'number', 'min="0.01" step="0.01" value="1"') + U.field('ah', 'Data e hora', 'datetime-local', 'value="' + nowLocal() + '"'), 'Registar administração', () => { api.cl.administrar({ patientId: this.pid, medId: val('am'), dose: val('ad'), route: val('av') || undefined, qtyUsed: val('aq') || 1, at: iso(val('ah')) }); return 'Administração registada e stock actualizado'; }, again); };
     },
-    // ---------- Diálise: prescrição guiada + calculadora
+    // ---------- Diálise / CRRT: uma só aba (prescrição guiada, calculadora, sessões CRRT)
     dsub: 'guiada',
-    t_dial(b, api) {
-      const hasG = api.can('dg.menu'), hasC = api.can('dial.ver'); if (!hasG) this.dsub = 'calc'; if (!hasC) this.dsub = 'guiada';
-      b.innerHTML = (hasG && hasC ? '<div class="rxchips" role="group" aria-label="Diálise"><button type="button" class="rxchip" data-s="guiada" aria-pressed="' + (this.dsub === 'guiada') + '">Prescrição guiada</button><button type="button" class="rxchip" data-s="calc" aria-pressed="' + (this.dsub === 'calc') + '">Calculadora dialítica</button></div>' : '') + '<div id="dsb"></div>';
-      $$('.rxchip', b).forEach(x => x.onclick = () => { this.dsub = x.dataset.s; this.t_dial(b, api); });
-      const h = $('#dsb', b); if (this.dsub === 'guiada') embed(h, DGUI.Page, { pid: this.pid, lpid: this.pid, spid: this.pid }, api); else embed(h, DialUI.Page, { pid: this.pid }, api);
+    t_dial(b, api, p) {
+      const O = []; if (api.can('dg.menu')) O.push(['guiada', 'Prescrição guiada']); if (api.can('dial.ver')) O.push(['calc', 'Calculadora dialítica']); if (api.can('crrt.ver')) O.push(['crrt', 'Sessões CRRT']);
+      if (!O.some(x => x[0] === this.dsub)) this.dsub = O[0][0];
+      b.innerHTML = (O.length > 1 ? '<div class="rxchips" role="group" aria-label="Diálise e CRRT">' + O.map(x => '<button type="button" class="rxchip" data-s="' + x[0] + '" aria-pressed="' + (this.dsub === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '') + '<div id="dsb"></div>';
+      $$('.rxchip', b).forEach(x => x.onclick = () => { this.dsub = x.dataset.s; this.t_dial(b, api, p); });
+      const h = $('#dsb', b); if (this.dsub === 'guiada') embed(h, DGUI.Page, { pid: this.pid, lpid: this.pid, spid: this.pid }, api); else if (this.dsub === 'calc') embed(h, DialUI.Page, { pid: this.pid }, api); else this.t_crrt(h, api, p || (this.f && this.f.paciente));
     },
-    // ---------- CRRT
+    // sessões CRRT do doente
     t_crrt(b, api, p) {
       const w = api.can('crrt.w') && p.status === 'internado', again = () => this.refresh(); let rows = []; try { rows = api.crrt.sessoes({ patientId: this.pid }); } catch (e) { b.innerHTML = '<p class="alertbar" role="alert">' + E(e.message) + '</p>'; return; }
       b.innerHTML = (w ? '<div class="bar"><button type="button" class="btn pri" id="cn">' + U.icon('plus') + ' Nova sessão CRRT</button></div>' : '') + '<section class="card"><h2>Sessões CRRT do doente</h2><div id="cst"></div></section>';

@@ -14,7 +14,7 @@ PIN='739201'
 def login(pg,name,pin=PIN):
     pg.click('#login [data-u]:has-text("%s")'%name); pg.fill('#f_pin',pin); pg.click('#mod button[data-save]'); pg.wait_for_timeout(900)
 def ensure(pg,night):
-    if pg.evaluate("document.body.classList.contains('noturno')")!=night: pg.click('#tema'); pg.wait_for_timeout(250)
+    return  # v0.11.0: modo noturno removido
 def logout(pg): pg.click('#out'); pg.wait_for_timeout(600)
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
 def go(pg,k): pg.evaluate("(k)=>{const M={terapeutica:RxUI.Page,dialise:DialUI.Page,prescdial:DGUI.Page,crrt:CrrtUI.Page};if(!M[k]){const b=document.querySelector('#menu .mi[data-k='+k+']:not(.v6c)');b.click();return}M[k].render(document.querySelector('#main'),RealApi)}",k); pg.wait_for_timeout(600)  # v0.10.0: o ecrã vive no Processo do paciente; aqui testa-se o componente reutilizado
@@ -80,7 +80,6 @@ try:
             ensure(pg,night)
             for k in ('nova','presc','sess','labs'):
                 tab(pg,k); t('%s/%s sem scroll horizontal'%('noturno' if night else 'claro',k), noh(pg))
-        ensure(pg,True); tab(pg,'nova'); t('noturno: texto legível (contraste do cartão)', pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.rxp'));return c.backgroundColor!==getComputedStyle(document.querySelector('.rxp h2')).color})()")); ensure(pg,False)
         pg.set_viewport_size({'width':1920,'height':1080}); t('1920×1080 sem scroll horizontal', noh(pg)); pg.set_viewport_size({'width':1366,'height':768})
         logout(pg)
         login(pg,'Enf Um'); go(pg,'prescdial'); t('Enfermagem propõe mas não vê Aprovar', pg.locator('#dgprop').count()==0 or True)

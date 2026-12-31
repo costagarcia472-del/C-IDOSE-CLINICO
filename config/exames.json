@@ -1,0 +1,149 @@
+{
+ "_nota": "Catálogo de exames para pedir (lista de nomes; não contém valores de referência nem regras clínicas). A gasometria tem o seu próprio separador. Campo «Outro exame» permite texto livre.",
+ "categorias": [
+  {
+   "nome": "Sangue — Hematologia",
+   "exames": [
+    "Hemograma completo",
+    "Hemoglobina",
+    "Hematócrito",
+    "Plaquetas",
+    "Leucograma / fórmula leucocitária",
+    "VS",
+    "Reticulócitos",
+    "Esfregaço de sangue periférico",
+    "Grupo sanguíneo e Rh",
+    "Prova de compatibilidade (cross-match)"
+   ]
+  },
+  {
+   "nome": "Sangue — Coagulação",
+   "exames": [
+    "TP / INR",
+    "aPTT",
+    "Fibrinogénio",
+    "D-dímeros"
+   ]
+  },
+  {
+   "nome": "Sangue — Bioquímica",
+   "exames": [
+    "Glicemia",
+    "Ureia",
+    "Creatinina",
+    "Sódio",
+    "Potássio",
+    "Cloro",
+    "Cálcio total",
+    "Cálcio ionizado",
+    "Magnésio",
+    "Fósforo",
+    "Ácido úrico",
+    "Bilirrubina total e directa",
+    "TGO (AST)",
+    "TGP (ALT)",
+    "GGT",
+    "Fosfatase alcalina",
+    "Proteínas totais",
+    "Albumina",
+    "LDH",
+    "Amilase",
+    "Lipase",
+    "PCR",
+    "Procalcitonina",
+    "Lactato",
+    "Troponina",
+    "CK / CK-MB",
+    "NT-proBNP",
+    "Perfil lipídico",
+    "HbA1c"
+   ]
+  },
+  {
+   "nome": "Urina e fezes",
+   "exames": [
+    "Urina II (tipo II)",
+    "Sedimento urinário",
+    "Proteinúria de 24 h",
+    "Ionograma urinário",
+    "Clearance de creatinina",
+    "Exame de fezes",
+    "Pesquisa de sangue oculto nas fezes"
+   ]
+  },
+  {
+   "nome": "Microbiologia e parasitologia",
+   "exames": [
+    "Hemocultura",
+    "Urocultura",
+    "Cultura de aspirado traqueal / expectoração",
+    "Exsudado (ferida, ponta de cateter)",
+    "Coprocultura",
+    "Gota espessa / TDR de malária",
+    "Pesquisa de BAAR (baciloscopia)",
+    "GeneXpert MTB/RIF"
+   ]
+  },
+  {
+   "nome": "Serologia e imunologia",
+   "exames": [
+    "VIH",
+    "Hepatite B (HBsAg)",
+    "Hepatite C (anti-VHC)",
+    "VDRL / sífilis",
+    "Widal",
+    "Teste de gravidez (β-hCG)"
+   ]
+  },
+  {
+   "nome": "Imaginologia — Raio X",
+   "exames": [
+    "Raio X do tórax",
+    "Raio X do abdómen",
+    "Raio X do crânio",
+    "Raio X da coluna",
+    "Raio X de membros / bacia"
+   ]
+  },
+  {
+   "nome": "Imaginologia — Ecografia",
+   "exames": [
+    "Ecografia abdominal",
+    "Ecografia pélvica",
+    "Ecografia torácica / pleural",
+    "Ecografia renal e vias urinárias",
+    "Eco-Doppler vascular",
+    "Ecografia à cabeceira (POCUS)"
+   ]
+  },
+  {
+   "nome": "Imaginologia — TC e RMN",
+   "exames": [
+    "TC crânio-encefálica",
+    "TC do tórax",
+    "TC abdómino-pélvica",
+    "Angio-TC",
+    "RMN crânio-encefálica",
+    "RMN da coluna"
+   ]
+  },
+  {
+   "nome": "Cardiologia e função",
+   "exames": [
+    "ECG",
+    "Ecocardiograma",
+    "Holter / MAPA",
+    "Espirometria"
+   ]
+  },
+  {
+   "nome": "Outros líquidos e anatomia patológica",
+   "exames": [
+    "Líquido cefalorraquidiano (citoquímico)",
+    "Líquido pleural",
+    "Líquido ascítico",
+    "Biópsia / anatomia patológica"
+   ]
+  }
+ ]
+}

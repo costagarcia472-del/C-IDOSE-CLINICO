@@ -12,7 +12,7 @@ PIN='739201'
 def login(pg,name,pin=PIN):
     pg.click('#login [data-u]:has-text("%s")'%name); pg.fill('#f_pin',pin); pg.click('#mod button[data-save]'); pg.wait_for_timeout(900)
 def ensure(pg,night):
-    if pg.evaluate("document.body.classList.contains('noturno')")!=night: pg.click('#tema'); pg.wait_for_timeout(250)
+    return  # v0.11.0: modo noturno removido
 def logout(pg): pg.click('#out'); pg.wait_for_timeout(600)
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
 def go(pg,k): pg.locator('#menu .mi[data-k=%s]:not(.v6c)'%k).click(); pg.wait_for_timeout(500)
@@ -24,7 +24,7 @@ try:
         pg.evaluate("""()=>{[['enf1','Enf Um','enfermagem','UCI'],['lab1','Lab Um','laboratorio',null],['lab2','Lab Dois','laboratorio',null],['med1','Med Um','medico','UCI']].forEach(x=>RealApi.call('auth:createUser',{user:{id:x[0],name:x[1],role:x[2],label:x[2],service:x[3]},pin:'739201'}));
           ['Ana Doente','Bruno Doente'].forEach((n,i)=>{const p=RealApi.call('pac:create',{name:n,age:50,weight:70,service:'UCI'});RealApi.call('pac:admit',{patientId:p.id,bed:'UCI-'+(i+1),service:'UCI',diagnosis:'x'})})}""")
         # ---- barra superior e identidade (Direcção)
-        t('barra superior: pesquisa, hospital, tema, estado de gravação, Online, notificações, Sair', all(pg.is_visible(s) for s in ['#gsearch','.hosp','#tema','#svst','#netp','#bell','#out','#user']))
+        t('barra superior: pesquisa, hospital, estado de gravação, Online, notificações, Sair', all(pg.is_visible(s) for s in ['#gsearch','.hosp','#svst','#netp','#bell','#out','#user']))
         t('Online/Offline mostra Online', 'Online' in pg.inner_text('#netp'))
         ctx.set_offline(True); pg.evaluate("window.dispatchEvent(new Event('offline'))"); pg.wait_for_timeout(200); t('Offline detectado', 'Offline' in pg.inner_text('#netp')); ctx.set_offline(False); pg.evaluate("window.dispatchEvent(new Event('online'))")
         t('faixa samacaca 6 px a 15 %', pg.evaluate("(()=>{const e=document.querySelector('#topsama');const c=getComputedStyle(e);return Math.round(parseFloat(c.height))==6 && Math.abs(parseFloat(c.opacity)-0.15)<0.01})()"))
@@ -35,10 +35,6 @@ try:
         # ---- modo noturno
         ensure(pg,False); ensure(pg,True)
         cols=pg.evaluate("(()=>{const s=n=>getComputedStyle(n).backgroundColor;const c=document.createElement('div');c.className='card';document.querySelector('#main').appendChild(c);const r=[s(document.body),s(c),getComputedStyle(document.body).color];c.remove();return r})()")
-        t('noturno: fundo #121826, cartão #1A2233, texto #E5E7EB', cols==['rgb(18, 24, 38)','rgb(26, 34, 51)','rgb(229, 231, 235)'])
-        t('noturno: nenhum fundo branco puro nem preto puro nas áreas principais', pg.evaluate("['#top','#side','#main','#app'].every(s=>{const c=getComputedStyle(document.querySelector(s)).backgroundColor;return c!='rgb(255, 255, 255)'&&c!='rgb(0, 0, 0)'})"))
-        t('noturno: 1 só classe no body', pg.evaluate("document.body.classList.contains('noturno')"))
-        t('noturno: dashboard sem scroll horizontal (1366x768)', noh(pg))
         # ---- Direcção: microbiota (quadro) no escuro
         go(pg,'microbiota'); t('Quadro Kanban: A Semear / Em Incubação / A Validar', all(x in pg.inner_text('#main') for x in ['A Semear','Em Incubação','A Validar']))
         t('microbiota sem scroll horizontal nos 2 modos', noh(pg)); pg.screenshot(path='/tmp/mb_dark.png')
@@ -47,7 +43,6 @@ try:
         # memória por utilizador: login do Enf (sem preferência) -> segue hora; escolhe claro; Lab escolhe noturno; reentra
         login(pg,'Enf Um'); pg.evaluate("RealApi&&1"); 
         ensure(pg,True); ensure(pg,False)
-        t('Enf guarda modo claro', not pg.evaluate("document.body.classList.contains('noturno')"))
         # ---- Enfermagem: nova amostra em 3 cliques (menu, Nova amostra, Registar amostra)
         clicks=0
         go(pg,'microbiota'); clicks+=1; pg.click('#nm'); clicks+=1; pg.wait_for_timeout(300)
@@ -57,9 +52,8 @@ try:
         pg.click('#nm'); pg.wait_for_timeout(300); pg.select_option('#f_mp',index=1); pg.select_option('#f_mt','sangue'); pg.keyboard.press('Control+s'); pg.wait_for_timeout(700); t('Ctrl+S guarda no modal', pg.locator('.kcard').count()==2)
         pg.keyboard.press('Control+n'); pg.wait_for_timeout(300); t('Ctrl+N abre «Nova amostra»', pg.is_visible('#mod .dlg')); pg.keyboard.press('Escape'); pg.wait_for_timeout(300); t('Esc fecha o modal', not pg.is_visible('#mod .dlg'))
         t('Enf não vê botão de sementeira (só Laboratório)', pg.locator('button[data-q]').count()==0)
-        logout(pg)
+        logout(pg); login(pg,'Lab Um')
         # ---- Laboratório 1: semear (2 cliques: card > Registar sementeira > guardar = 3 com menu)
-        login(pg,'Lab Um'); ensure(pg,False); ensure(pg,True); t('Lab escolhe noturno', pg.evaluate("document.body.classList.contains('noturno')"))
         go(pg,'microbiota'); pg.locator('button[data-q=a_semear]').first.click(); pg.wait_for_timeout(400); pg.check('#mod input[value=CLED]'); pg.check('#mod input[value=MacConkey]'); pg.select_option('#f_si','24'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(800)
         t('sementeira: cartão passa a Em Incubação com contador', pg.locator('.kcol:nth-child(2) .kcard').count()==1 and 'de 24 h' in pg.inner_text('.kcol:nth-child(2)'))
         pg.locator('button[data-q=em_incubacao]').first.click(); pg.wait_for_timeout(500)
@@ -89,9 +83,8 @@ try:
         # ---- notificações
         pg.click('#bell'); pg.wait_for_timeout(200); t('painel de notificações abre', pg.is_visible('#notif')); pg.keyboard.press('Escape')
         # reentrada: Lab Dois ainda no seu tema
-        logout(pg); login(pg,'Lab Um'); t('memória por utilizador: Lab Um mantém noturno', pg.evaluate("document.body.classList.contains('noturno')")); logout(pg); login(pg,'Enf Um'); t('memória por utilizador: Enf Um mantém claro', not pg.evaluate("document.body.classList.contains('noturno')")); logout(pg)
         # ---- sem scroll horizontal em 1920x1080 e 1366x768 nas telas todas (Direcção)
-        login(pg,'Dir','482916')
+        logout(pg); login(pg,'Dir','482916')
         for vw,vh in [(1366,768),(1920,1080)]:
             pg.set_viewport_size({'width':vw,'height':vh}); okp=True
             for k in ['dashboard','pacientes','atendimento','internamento','microbiota','sistema']:

@@ -14,7 +14,7 @@ PIN='739201'
 def login(pg,name,pin=PIN):
     pg.click('#login [data-u]:has-text("%s")'%name); pg.fill('#f_pin',pin); pg.click('#mod button[data-save]'); pg.wait_for_timeout(900)
 def ensure(pg,night):
-    if pg.evaluate("document.body.classList.contains('noturno')")!=night: pg.click('#tema'); pg.wait_for_timeout(250)
+    return  # v0.11.0: modo noturno removido
 def logout(pg): pg.click('#out'); pg.wait_for_timeout(600)
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
 def noh(pg): return pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth && document.body.scrollWidth<=window.innerWidth')
@@ -38,7 +38,7 @@ try:
         login(pg,'Med Um'); ensure(pg,False); openp(pg,'Ana Adulta')
         t('clicar no doente abre o Processo do paciente (não uma janela)', pg.locator('.pp-head').count()==1 and not pg.is_visible('#mod'))
         tabs=[x.lower() for x in pg.locator('.ctb').all_inner_texts()]
-        t('separadores do V5 + intervenção clínica', all(x in tabs for x in ['processo','terapêutica','gasometria','scores','procedimentos','administrações','diálise','crrt','microbiota']), tabs)
+        t('separadores do V5 + intervenção clínica', all(x in tabs for x in ['processo','história clínica','exame físico','terapêutica','gasometria','exames','balanço hídrico','scores','procedimentos','administrações','diálise / crrt','microbiota']), tabs)
         ptab(pg,'terap')
         t('Terapêutica V5: calculadora à esquerda e Elaboração à direita', 'calculadora farmacológica' in pg.inner_text('#ppb').lower() and 'elaboração de terapêutica' in pg.inner_text('#ppb').lower() and pg.locator('#rxpt').count()==0)
         pg.click('.rxchip[data-c=vaso]'); pg.click('.rxdrug >> nth=0'); pg.wait_for_timeout(200); pg.fill('#rxdose','0.1'); pg.wait_for_timeout(500)
@@ -78,12 +78,12 @@ try:
         ptab(pg,'adm'); t('Administrações: separador do doente', 'Medicação administrada' in pg.inner_text('#ppb'))
         ptab(pg,'dial'); t('Diálise: prescrição guiada sem seletor de doente', pg.locator('#dgpt').is_hidden() and 'Parâmetros da prescrição' in pg.inner_text('#ppb'))
         pg.click('.rxchip[data-s=calc]'); pg.wait_for_timeout(500); t('Diálise: calculadora dialítica', pg.locator('#dlpt').is_hidden())
-        ptab(pg,'crrt'); t('CRRT do doente', 'Nova sessão CRRT' in pg.inner_text('#ppb'))
+        ptab(pg,'dial'); pg.click('.rxchip[data-s=crrt]'); pg.wait_for_timeout(400); t('CRRT do doente', 'Nova sessão CRRT' in pg.inner_text('#ppb'))
         pg.click('#cn'); pg.wait_for_timeout(500); t('Nova sessão CRRT com doente fixo', pg.is_disabled('#f_cp') and 'Ana Adulta' in pg.locator('#f_cp option:checked').inner_text()); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
         ptab(pg,'micro'); t('Microbiota: histórico do doente', pg.locator('#dp').is_hidden())
         ptab(pg,'ficha'); t('Processo: ficha, editar, notas', pg.locator('#pe').count()==1 and pg.locator('#pn').count()==1)
         t('sem scroll horizontal (1366x768)', noh(pg))
-        ensure(pg,True); ptab(pg,'gaso'); t('modo noturno: sem scroll horizontal', noh(pg)); ensure(pg,False)
+        ptab(pg,'gaso'); t('sem modo noturno: botão #tema não existe', pg.locator('#tema').count()==0)
         pg.set_viewport_size({'width':1920,'height':1080}); ptab(pg,'terap'); t('1920x1080 sem scroll horizontal', noh(pg)); pg.set_viewport_size({'width':1366,'height':768})
         # criança: propofol
         pg.click('#ppback'); pg.wait_for_timeout(400); pg.locator('tr.clk:has-text("Crianca Dez")').first.click(); pg.wait_for_timeout(500); ptab(pg,'terap'); pg.fill('#rxnew','Propofol 1% perfusão'); pg.click('#rxaddi'); pg.wait_for_timeout(300)
