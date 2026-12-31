@@ -23,7 +23,8 @@ def toast(pg): return ' '.join(pg.locator('.toast').all_inner_texts())
 def openp(pg,name):
     pg.evaluate("document.querySelector('#menu .mi[data-k=pacientes]').click()"); pg.wait_for_timeout(500)
     pg.locator('tr.clk:has-text("%s")'%name).first.click(); pg.wait_for_timeout(600)
-def ptab(pg,k): pg.click('.ctb[data-t=%s]'%k); pg.wait_for_timeout(600)
+def ptab(pg,k):
+    pg.click('#ppcol'); pg.click('.ctb[data-t=%s]'%k); pg.wait_for_timeout(600)
 try:
     with sync_playwright() as p:
         b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1366,'height':768},accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))

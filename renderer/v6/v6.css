@@ -51,7 +51,7 @@
 .steps li{padding:6px 12px;border-radius:16px;border:1px solid var(--linha);color:var(--txt2);font-weight:600}.steps li.on{background:var(--azul-cl);color:var(--azul-tx);border-color:var(--azul)}.steps li.done{background:var(--verde-cl);color:var(--verde);border-color:var(--verde)}
 .sr{position:absolute;left:-9999px}
 /* sem flash branco ao trocar de ecrã / abrir modal */
-#main,#mod .dlg,#scrim{background-color:inherit}
+#main{background-color:inherit}#mod .dlg{background-color:var(--card)}
 @media (max-width:1100px){#top #tema .tx{display:none}.hosp{display:none}}
 @media (max-width:900px){.kb{grid-template-columns:1fr}}
 /* ===== MODO NOTURNO ===== (fundos #121826 / #1A2233, texto #E5E7EB, nunca preto puro) */

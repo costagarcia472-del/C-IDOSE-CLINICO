@@ -45,3 +45,11 @@
 .bar-track{flex:1;background:#e6ecef;border-radius:4px;height:12px;min-width:40px}.bar-fill{display:block;height:100%;background:#0b6e8a;border-radius:4px}.bar-n{flex:0 0 60px;text-align:right}
 .bh-kpi .kpi{font-size:22px;font-weight:700}.prt-h{margin:0 0 4px}.prt-sub{margin:0 0 8px;color:#444}.prt-meta{margin:0 0 10px;font-size:13px}
 #pp-print{display:none}
+/* v0.12: secções minimizáveis (várias abertas ao mesmo tempo) */
+.ctb-all{flex:0 0 auto;border:1px dashed var(--linha)}
+.pp-sec{background:var(--card);border:1px solid var(--linha);border-radius:10px;margin:0 0 12px;min-width:0}
+.pp-sh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border:none;background:var(--azul-cl);color:var(--azul-tx);font-size:16px;font-weight:700;cursor:pointer;text-align:left;border-radius:10px 10px 0 0}
+.pp-sec.min .pp-sh{border-radius:10px}.pp-chev{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s}.pp-sec.min .pp-chev{transform:rotate(-45deg)}
+.pp-sb{padding:14px;min-width:0}.pp-sb[hidden]{display:none}
+.ptabs{justify-content:flex-start}.ctb{flex:0 1 auto;padding:8px 12px}
+.draft-restored{box-shadow:0 0 0 2px var(--amar)}

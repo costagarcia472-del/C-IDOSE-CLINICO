@@ -23,7 +23,8 @@ def toast(pg): return ' '.join(pg.locator('.toast').all_inner_texts())
 def openp(pg,name):
     pg.evaluate("document.querySelector('#menu .mi[data-k=pacientes]').click()"); pg.wait_for_timeout(500)
     pg.locator('tr.clk:has-text("%s")'%name).first.click(); pg.wait_for_timeout(600)
-def ptab(pg,k): pg.click('.ctb[data-t=%s]'%k); pg.wait_for_timeout(600)
+def ptab(pg,k):
+    pg.click('#ppcol'); pg.click('.ctb[data-t=%s]'%k); pg.wait_for_timeout(600)
 try:
     with sync_playwright() as p:
         b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1366,'height':768},accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
@@ -46,7 +47,7 @@ try:
         pg.click('#rxadd'); pg.wait_for_timeout(300); t('«Adicionar à prescrição» passa a linha para a lista V5', pg.locator('.rx-item-row').count()==1 and 'ml/h' in pg.inner_text('.rx-item-text'))
         pg.fill('#rxnew','Paracetamol 1 g EV 8/8 h'); pg.click('#rxaddi'); pg.wait_for_timeout(200); t('item de texto livre adicionado', pg.locator('.rx-item-row').count()==2)
         pg.evaluate("RealApi.call('rx:condAdd',{patientId:RealApi.cl.pacientes({}).find(x=>x.name==='Ana Adulta').id,cond:'asma_dpoc'})")
-        ptab(pg,'gaso'); ptab(pg,'terap'); pg.fill('#rxnew','Propranolol 40 mg VO'); pg.click('#rxaddi'); pg.wait_for_timeout(300)
+        pg.evaluate('PPUI.Page.draw()'); pg.wait_for_timeout(600); pg.fill('#rxnew','Propranolol 40 mg VO'); pg.click('#rxaddi'); pg.wait_for_timeout(300)
         t('alerta V5: beta-bloqueante em doente com asma/DPOC', 'asma/dpoc' in pg.inner_text('.rx-validate').lower())
         pg.click('#rxsv'); pg.wait_for_timeout(500); t('Guardar Rx grava no histórico', 'guardada' in toast(pg).lower() and pg.locator('.rx-hist-entry').count()==1)
         t('folha de impressão V5 na pré-visualização', 'PRESCRIÇÃO MÉDICA — UCI' in pg.inner_text('#rxsheet'))
@@ -55,7 +56,7 @@ try:
         pg.click('.rxchip[data-f=anuladas]'); pg.wait_for_timeout(200); t('anulação mantém o registo (filtro Anuladas)', pg.locator('.rx-hist-entry.anul').count()==1)
         # prescrição estruturada anterior aparece no histórico
         pg.evaluate("(()=>{const id=RealApi.cl.pacientes({}).find(x=>x.name==='Ana Adulta').id;RealApi.call('rx:prescribe',{patientId:id,pin:'739201',items:[{nome:'Paracetamol',dose:1,unidadeDose:'g',via:'IV',freq:'8/8 h'}]})})()")
-        ptab(pg,'gaso'); ptab(pg,'terap'); pg.click('.rxchip[data-f=todas]'); pg.wait_for_timeout(200)
+        pg.evaluate('PPUI.Page.draw()'); pg.wait_for_timeout(500); ptab(pg,'terap'); pg.click('.rxchip[data-f=todas]'); pg.wait_for_timeout(200)
         t('histórico inclui as prescrições anteriores (estruturadas)', 'estruturada' in pg.inner_text('#rxhist'))
         # ---- Gasometria
         ptab(pg,'gaso')
@@ -66,7 +67,7 @@ try:
         pg.click('#gvsave'); pg.wait_for_timeout(500); t('guardar gasometria entra no histórico', 'guardada' in toast(pg).lower() and pg.locator('.gaso-entry').count()==1)
         pg.fill('#gv-fio2',''); pg.wait_for_timeout(300); t('FiO₂ em falta: não assume 21 % (sem P/F)', 'fio2 não informada' in pg.inner_text('#gaso-result').lower().replace('fio₂','fio2'))
         pg.evaluate("(()=>{const id=RealApi.cl.pacientes({}).find(x=>x.name==='Ana Adulta').id;RealApi.call('gas:addManual',{args:[{patientId:id,params:{pH:7.41,pCO2:39,pO2:92,HCO3:24}}]})})()")
-        ptab(pg,'gaso'); t('histórico inclui resultados do i15', pg.locator('.gaso-entry:has-text("i15")').count()==1)
+        pg.evaluate('PPUI.Page.draw()'); pg.wait_for_timeout(500); ptab(pg,'gaso'); t('histórico inclui resultados do i15', pg.locator('.gaso-entry:has-text("i15")').count()==1)
         pg.click('#gvi15'); pg.wait_for_timeout(300); t('Preencher com a última do i15', pg.input_value('#gv-ph')=='7.41')
         pg.locator('.gaso-entry >> nth=0').locator('[data-v]').click(); pg.wait_for_timeout(400); t('Ver interpretação de uma anterior', 'estado ácido-base' in pg.inner_text('#mod').lower()); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
         pg.click('.gaso-entry:has-text("manual") [data-a]'); pg.fill('#f_vr','amostra trocada'); pg.click('#mod button[data-save]'); pg.wait_for_timeout(500); t('anular gasometria mantém registo', pg.locator('.gaso-entry.anul').count()==1)

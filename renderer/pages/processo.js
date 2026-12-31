@@ -17,7 +17,7 @@ const PPUI = (() => {
   const embed = (host, Page, state, api, method) => { const P = Object.create(Page); Object.assign(P, state); host.classList.add('pp-embed'); if (method) { P.h = host; P.api = api; P[method](host); } else P.render(host, api); lock(host, state.pid); return P; };
   const Page = {
     pid: null, tab: 'ficha', api: null, host: null, after: null,
-    open(api, id, after) { this.api = api; this.pid = id; this.after = after; this.host = $('#main'); this.draw(); },
+    open(api, id, after) { this.api = api; this.pid = id; this.after = after; this.host = $('#main'); this.opened = null; this.draw(); },
     tabs(api) {
       const role = (api.user() || {}).role, L = this.limitado ? [] : [{ k: 'ficha', l: 'Processo' }];
       if (this.limitado) { if (api.can('pp.ver')) { L.push({ k: 'gaso', l: 'Gasometria' }); L.push({ k: 'exames', l: 'Exames' }); } if (api.can('dg.menu')) L.push({ k: 'dial', l: 'Diálise' }); return L; }
@@ -29,13 +29,20 @@ const PPUI = (() => {
       return L;
     },
     draw() {
-      const api = this.api, h = this.host; if (h._ppmo) { try { h._ppmo.disconnect(); } catch (e) { } h._ppmo = null; } h.classList.remove('pp-embed'); let f = null, p; try { f = api.cl.ficha(this.pid); p = f.paciente; } catch (e) { f = null; try { p = api.pp.ctx(this.pid).patient; } catch (e2) { h.innerHTML = '<p class="alertbar" role="alert">' + E(e.message) + '</p>'; return; } } this.f = f; this.limitado = !f; { const T = this.tabs(api); if (!T.length) { h.innerHTML = '<p class="alertbar" role="alert">Sem permissão para ver este processo.</p>'; return; } if (!T.some(t => t.k === this.tab)) this.tab = T[0].k; }
+      if (!this.opened) { this.opened = {}; this.opened[this.limitado ? 'gaso' : (this.tab || 'ficha')] = true; }
+      const api = this.api, h = this.host; if (h._ppmo) { try { h._ppmo.disconnect(); } catch (e) { } h._ppmo = null; } $$('.pp-sb', h).forEach(x => { if (x._ppmo) { try { x._ppmo.disconnect(); } catch (e) { } x._ppmo = null; } }); h.classList.remove('pp-embed'); let f = null, p; try { f = api.cl.ficha(this.pid); p = f.paciente; } catch (e) { f = null; try { p = api.pp.ctx(this.pid).patient; } catch (e2) { h.innerHTML = '<p class="alertbar" role="alert">' + E(e.message) + '</p>'; return; } } this.f = f; this.limitado = !f; { const T = this.tabs(api); if (!T.length) { h.innerHTML = '<p class="alertbar" role="alert">Sem permissão para ver este processo.</p>'; return; } if (!T.some(t => t.k === this.tab)) this.tab = T[0].k; }
       h.innerHTML = '<div class="crumbs"><button type="button" class="btn" id="ppback">' + U.icon('left') + ' Voltar à lista</button>' + (this.limitado ? '' : '<button type="button" class="btn" id="ppprint">Imprimir processo completo</button>') + '</div><div class="pp-head"><div><h1>' + E(p.name) + '</h1><div class="mut">Processo <b>' + E(p.process) + '</b> · ' + (p.status === 'internado' ? 'cama ' + E(p.bed || '—') + ' · ' + E(p.service || '') : 'sem internamento activo') + ' · ' + E(p.ageLabel || '') + (p.weight ? ' · ' + E(String(p.weight).replace('.', ',')) + ' kg' : ' · peso não registado') + '</div></div><div>' + (p.status === 'internado' ? badge('internado', 'b-ok') : badge(p.status || '—', 'b-in')) + '</div></div>' +
-        '<div class="ptabs" role="tablist" aria-label="Processo do paciente">' + this.tabs(api).map(t => '<button type="button" class="ctb" role="tab" data-t="' + t.k + '" aria-selected="' + (this.tab === t.k) + '">' + E(t.l) + '</button>').join('') + '</div><div id="ppb" class="pp-body"></div>';
+        '<div class="ptabs" role="group" aria-label="Processo do paciente: abrir ou minimizar secções">' + this.tabs(api).map(t => '<button type="button" class="ctb" data-t="' + t.k + '" aria-expanded="' + !!this.opened[t.k] + '" aria-selected="' + !!this.opened[t.k] + '">' + E(t.l) + '</button>').join('') + '<button type="button" class="ctb ctb-all" id="ppcol" title="Minimizar todas as secções">Minimizar todas</button></div><div id="ppb" class="pp-body"></div>';
       PPX.api = api; if ($('#ppprint', h)) $('#ppprint', h).onclick = () => { try { PPX.printProcesso(api, this.pid, p); } catch (e) { U.toast(e.message, 'er', 6000); } };
       $('#ppback', h).onclick = () => { if (this.after) this.after(); else go('pacientes'); };
-      $$('.ctb', h).forEach(b => b.onclick = () => { this.tab = b.dataset.t; this.draw(); });
-      const body = $('#ppb', h); try { this['t_' + this.tab](body, api, p); } catch (e) { body.innerHTML = '<p class="alertbar" role="alert">' + E(e.message) + '</p>'; }
+      const wrap = $('#ppb', h), titles = {}; this.tabs(api).forEach(t => titles[t.k] = t.l);
+      const sync = k => { const sec = $('[data-sec="' + k + '"]', wrap), on = !!this.opened[k], btn = $('.ctb[data-t="' + k + '"]', h); if (btn) { btn.setAttribute('aria-expanded', on); btn.setAttribute('aria-selected', on); } if (!sec) return; sec.classList.toggle('min', !on); $('.pp-sh', sec).setAttribute('aria-expanded', on); $('.pp-sb', sec).hidden = !on; };
+      const fill = k => { const sb = $('[data-sec="' + k + '"] .pp-sb', wrap); if (sb.dataset.ok) return; sb.dataset.ok = '1'; try { this['t_' + k](sb, api, p); } catch (e) { sb.innerHTML = '<p class="alertbar" role="alert">' + E(e.message) + '</p>'; } };
+      const toggle = k => { this.opened[k] = !this.opened[k]; if (this.opened[k]) { this.tab = k; fill(k); } sync(k); };
+      this.tabs(api).forEach(t => { const sec = document.createElement('section'); sec.className = 'pp-sec'; sec.dataset.sec = t.k; sec.innerHTML = '<button type="button" class="pp-sh" aria-expanded="true"><span>' + E(t.l) + '</span><span class="pp-chev" aria-hidden="true"></span></button><div class="pp-sb"></div>'; wrap.appendChild(sec); $('.pp-sh', sec).onclick = () => toggle(t.k); });
+      $$('.ctb[data-t]', h).forEach(bt => bt.onclick = () => toggle(bt.dataset.t));
+      $('#ppcol', h).onclick = () => { Object.keys(this.opened).forEach(k => { this.opened[k] = false; }); this.tabs(api).forEach(t => sync(t.k)); };
+      this.tabs(api).forEach(t => { if (this.opened[t.k]) fill(t.k); sync(t.k); });
     },
     refresh() { this.draw(); },
     // ---------- Processo (ficha)

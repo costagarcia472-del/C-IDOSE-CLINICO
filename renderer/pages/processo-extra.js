@@ -9,9 +9,9 @@ const PPX = (() => {
   const form = (title, body, label, onSave, after) => U.modal({ title, body, actions: [{ label: 'Cancelar' }, { label: label || 'Guardar', cls: 'pri', save: true, onClick: () => { try { const m = onSave(); U.toast(m || 'Guardado', 'ok'); if (after) setTimeout(after, 50); } catch (e) { U.toast(e.message, 'er', 7000); return false; } } }] });
   const motivo = (title, fn, after) => form(title, U.field('vm', 'Motivo (mínimo 5 caracteres)', 'text', 'required maxlength="300"'), 'Confirmar', () => { fn(val('vm')); return 'Registo anulado (mantém-se na auditoria)'; }, after);
   // ---------- formulário genérico a partir da configuração
-  function formHtml(secs, v, ro) {
+  function formHtml(secs, v, ro, pre) {
     return secs.map(s => '<section class="fsec"><h3>' + E(s.t) + '</h3><div class="fg">' + s.f.map(f => {
-      const id = 'ff_' + f.k, dis = ro ? ' disabled' : '', x = v[f.k]; let c;
+      const id = 'ff_' + (pre || '') + f.k, dis = ro ? ' disabled' : '', x = v[f.k]; let c;
       if (f.t === 'select') c = '<select id="' + id + '" data-k="' + f.k + '"' + dis + '><option value="">—</option>' + f.opts.map(o => '<option value="' + E(o[0]) + '"' + (String(x) === String(o[0]) ? ' selected' : '') + '>' + E(o[1]) + '</option>').join('') + '</select>';
       else if (f.t === 'number') c = '<input type="number" id="' + id + '" data-k="' + f.k + '" min="' + f.min + '" max="' + f.max + '" step="' + (f.step || 1) + '" value="' + (x != null ? E(x) : '') + '"' + dis + '>';
       else if (f.t === 'checks') c = '<div class="chk-grid" id="' + id + '" data-k="' + f.k + '" data-checks="1">' + f.opts.map(o => '<label class="chk-item"><input type="checkbox" value="' + E(o) + '"' + ((x || []).indexOf(o) >= 0 ? ' checked' : '') + dis + '> ' + E(o) + '</label>').join('') + '</div>';
@@ -31,7 +31,7 @@ const PPX = (() => {
     b.innerHTML = '<div class="bar">' + (L.tipoAuto ? '' : '<span class="mut">Idade não registada, escolha:</span> <label class="chk-item"><input type="radio" name="hct" value="adult"' + (tipo === 'adult' ? ' checked' : '') + '> Adulto</label><label class="chk-item"><input type="radio" name="hct" value="peds"' + (tipo === 'peds' ? ' checked' : '') + '> Pediátrico</label>') +
       badge(tipo === 'peds' ? 'Pediátrico (< 16 anos)' : 'Adulto', 'b-in') + '<span class="mut">' + (last ? 'Última versão: ' + E(dt(last.at)) + ' · ' + E(last.by || '') : 'Ainda sem registo') + '</span><span style="flex:1"></span>' +
       '<button type="button" class="btn" id="hcpr">Imprimir ' + (isH ? 'história' : 'exame físico') + '</button></div>' + (w ? '' : '<p class="rxpend">O seu perfil só consulta.</p>') +
-      '<div id="hcform">' + formHtml(secs, last && last.tipo === tipo ? last.dados : {}, !w) + '</div>' + (w ? '<div class="rx-btns"><button type="button" class="btn pri" id="hcsv">' + U.icon('check') + ' Guardar nova versão</button><span class="mut">Cada gravação cria uma versão nova; as anteriores ficam no histórico.</span></div>' : '') +
+      '<div id="hcform">' + formHtml(secs, last && last.tipo === tipo ? last.dados : {}, !w, kind + '_') + '</div>' + (w ? '<div class="rx-btns"><button type="button" class="btn pri" id="hcsv">' + U.icon('check') + ' Guardar nova versão</button><span class="mut">Cada gravação cria uma versão nova; as anteriores ficam no histórico.</span></div>' : '') +
       '<section class="card"><h2>Versões (' + L.rows.length + ')</h2><div id="hcv"></div></section>';
     $$('input[name=hct]', b).forEach(r => r.onchange = () => { PPX._tipo[pid + kind] = r.value; tabVersionada(b, api, pid, p, kind); });
     if ($('#hcsv', b)) $('#hcsv', b).onclick = () => { try { const d = lerForm($('#hcform', b)); (isH ? api.pp.hcSave : api.pp.efSave)({ patientId: pid, tipo, dados: d }); U.toast('Nova versão guardada.', 'ok'); tabVersionada(b, api, pid, p, kind); } catch (e) { U.toast(e.message, 'er', 7000); } };
